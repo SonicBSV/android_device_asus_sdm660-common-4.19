@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2014-2026 BlissRoms Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <!-- Плитка QS для частоты обновления -->
+    <string name="refresh_rate_tile_label">Частота обновления</string>
+    <string name="refresh_rate_unknown">Неизвестно</string>
+
+    <!-- Яркость фонарика -->
+    <string name="flashlight_strength_title">Яркость фонарика</string>
+    <string name="flashlight_strength_turn_off">Выключить</string>
+    <string name="flashlight_strength_turn_on">Включить</string>
+
+    <!-- Значки строки состояния -->
+    <string name="status_bar_nfc">NFC</string>
+    <string name="status_bar_data_saver">Экономия данных</string>
+    <string name="status_bar_call_strength">Уровень сигнала</string>
+    <string name="status_bar_roaming">Индикатор роуминга</string>
+    <string name="status_bar_hd_calling">HD-звонки (VoLTE/VoNR)</string>
+    <string name="status_bar_vowifi">Звонки через Wi-Fi (VoWiFi)</string>
+    <string name="data_disabled_icon_title">Значок отключённых данных</string>
+    <string name="fourg_icon_title">Значок 4G</string>
+
+    <!-- Счётчик уведомлений -->
+    <string name="status_bar_notification_info_overflow" translatable="false">\u221E</string>
+
+    <!-- Строки монитора сетевого трафика в строке состояния -->
+    <string name="kilobitspersecond_short">кб/с</string>
+    <string name="megabitspersecond_short">Мб/с</string>
+    <string name="gigabitspersecond_short">Гб/с</string>
+    <string name="kilobytespersecond_short">КБ/с</string>
+    <string name="megabytespersecond_short">МБ/с</string>
+    <string name="gigabytespersecond_short">ГБ/с</string>
+
+    <!-- Погода -->
+    <string name="weather_condition_clouds">Облачно</string>
+    <string name="weather_condition_rain">Дождливо</string>
+    <string name="weather_condition_clear">Ясное небо</string>
+    <string name="weather_condition_storm">Гроза</string>
+    <string name="weather_condition_snow">Снег</string>
+    <string name="weather_condition_wind">Ветрено</string>
+    <string name="weather_condition_mist">Туман</string>
+
+    <!-- Smartspace -->
+    <string name="accessibility_next_alarm">Следующий будильник в %s</string>
+    <string name="accessibility_smartspace_page">Страница %1$d из %2$d</string>
+    <string name="active_mode_content_description">%1$s включён</string>
+    <string name="generic_smartspace_concatenated_desc">%1$s, %2$s</string>
+    <string name="music_controls_no_title">Без названия</string>
+    <string name="smartspace_content_desc">Быстрый взгляд</string>
+    <string name="smartspace_flight_qr_code">QR-код</string>
+    <string name="smartspace_icu_date_pattern">EEEMMMd</string>
+    <string name="smartspace_role_desc">Просмотр</string>
+
+    <!-- Надпись на экране блокировки при зарядке через Dash Charger -->
+    <string name="keyguard_indication_dash_charging_time"><xliff:g id="percentage">%2$s</xliff:g> • Dash Charging (до полного заряда: <xliff:g id="charging_time_left" example="4 часа 2 минуты">%1$s</xliff:g>)</string>
+    <string name="keyguard_plugged_in_dash_charging"><xliff:g id="percentage">%s</xliff:g> • Dash Charging</string>
+
+    <!-- Надпись на экране блокировки при зарядке через Warp Charger -->
+    <string name="keyguard_indication_warp_charging_time"><xliff:g id="percentage">%2$s</xliff:g> • Warp Charging (до полного заряда: <xliff:g id="charging_time_left" example="4 часа 2 минуты">%1$s</xliff:g>)</string>
+    <string name="keyguard_plugged_in_warp_charging"><xliff:g id="percentage">%s</xliff:g> • Warp Charging</string>
+
+    <!-- Надпись на экране блокировки при зарядке через VOOC Charger -->
+    <string name="keyguard_indication_vooc_charging_time"><xliff:g id="percentage">%2$s</xliff:g> • VOOC Charging (до полного заряда: <xliff:g id="charging_time_left" example="4 часа 2 минуты">%1$s</xliff:g>)</string>
+    <string name="keyguard_plugged_in_vooc_charging"><xliff:g id="percentage">%s</xliff:g> • VOOC Charging</string>
+
+    <!-- Надпись на экране блокировки при зарядке через Turbo Power Charger -->
+    <string name="keyguard_indication_turbo_power_time"><xliff:g id="percentage">%2$s</xliff:g> • Turbo Charging (до полного заряда: <xliff:g id="charging_time_left" example="4 часа 2 минуты">%1$s</xliff:g>)</string>
+    <string name="keyguard_plugged_in_turbo_charging"><xliff:g id="percentage">%s</xliff:g> • Turbo Charging</string>
+
+    <!-- Кнопка перезапуска SystemUI в диалоге параметров перезагрузки -->
+    <string name="global_action_restart_systemui">SystemUI</string>
+
+    <!-- On The Go -->
+    <string name="onthego_notif_ticker">On-The-Go активирован</string>
+    <string name="onthego_notif_title">On-The-Go активен</string>
+    <string name="onthego_notif_stop">Остановить</string>
+    <string name="onthego_notif_options">Параметры</string>
+    <string name="onthego_notif_error">Не удалось запустить On-The-Go</string>
+    <string name="onthego_notif_restart">Перезапустить On-The-Go</string>
+    <string name="onthego_notif_camera_changed">Режим камеры изменён</string>
+    <string name="onthego_transparency">Прозрачность</string>
+    <string name="onthego_front_camera">Использовать фронтальную камеру</string>
+    <string name="onthego_service_toggle">Автоматически перезапускать службу</string>
+    <string name="onthego_channel_name">Основной</string>
+    <string name="global_action_onthego">On-The-Go</string>
+
+    <!-- Дополнительные параметры слайдера оповещений -->
+    <string name="volume_ringer_priority_only">Приоритет</string>
+    <string name="volume_ringer_alarms_only">Будильники</string>
+    <string name="volume_ringer_dnd">Не беспокоить</string>
+    <string name="tristate_flashlight">Фонарик</string>
+    <string name="tristate_flashlight_on">Фонарик включён</string>
+    <string name="tristate_flashlight_off">Фонарик выключен</string>
+    <string name="tristate_flashlight_blink">Мигание фонарика</string>
+    <string name="tristate_brightness_bright">Максимальная яркость</string>
+    <string name="tristate_brightness_dark">Минимальная яркость</string>
+    <string name="tristate_brightness_auto">Автояркость</string>
+    <string name="tristate_rotation_auto">Автоповорот</string>
+    <string name="tristate_rotation_0">Портретный</string>
+    <string name="tristate_rotation_90">Альбомный (90°)</string>
+    <string name="tristate_rotation_270">Альбомный (270°)</string>
+
+    <!-- Сведения об использовании данных в подвале QS -->
+    <string name="usage_data">использовано сегодня</string>
+    <string name="usage_data_weekly">использовано за неделю</string>
+    <string name="usage_data_default_suffix">Данные</string>
+    <string name="usage_wifi_default_suffix">Wi-Fi</string>
+
+</resources>

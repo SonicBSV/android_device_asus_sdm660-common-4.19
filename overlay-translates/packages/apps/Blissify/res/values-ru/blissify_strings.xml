@@ -1,0 +1,481 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2014-2025 The BlissRoms Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <!-- Blissify -->
+    <string name="blissify_settings_title">Blissify</string>
+    <string name="blissify_settings_summary">Кастомизируй своё устройство!</string>
+    <string-array name="blissify_settings_summaries">
+        <item>Кастомизируй своё устройство!</item>
+        <item>Настрой свой опыт</item>
+        <item>Сделай его своим</item>
+        <item>Твоё устройство — твои правила</item>
+        <item>Настрой до совершенства</item>
+        <item>Отрегулируй каждую деталь</item>
+        <item>Персонализируй всё</item>
+        <item>Раскрой внутреннего твикера</item>
+        <item>Стилизуй по-своему</item>
+        <item>Больше контроля — больше удовольствия</item>
+    </string-array>
+    <string name="blissify_dashboard_title">Blissify</string>
+    <string name="blissify_dashboard_subtitle">Настройте устройство под себя</string>
+
+    <!-- Категории -->
+    <string name="blissify_display_title">Дисплей</string>
+    <string name="blissify_display_subtitle">Строка состояния, Быстрые настройки</string>
+    <string name="blissify_input_title">Кнопки и жесты</string>
+    <string name="blissify_input_subtitle">Навигация, Кнопки, Жесты</string>
+    <string name="blissify_lockscreen_title">Экран блокировки</string>
+    <string name="blissify_lockscreen_subtitle">Интерфейс, Отпечаток пальца, Погода, Меню питания</string>
+    <string name="blissify_quicksettings_title">Быстрые настройки</string>
+    <string name="qs_panel_style_title">Стиль панели быстрых настроек</string>
+    <string name="qs_panel_style_card">Карточка</string>
+    <string name="qs_panel_style_circular">Круговой</string>
+    <string name="qs_tile_label_hide_title">Скрыть метки плиток</string>
+    <string name="qs_tile_label_hide_summary">Показывать только значки без меток в круговом стиле</string>
+    <string name="qs_tile_shape_title">Форма плитки</string>
+    <string name="qs_tile_shape_circle">Круг</string>
+    <string name="qs_tile_shape_squircle">Скруглённый квадрат</string>
+    <string name="qs_tile_shape_rounded_square">Квадрат с закруглёнными углами</string>
+    <string name="qs_tile_shape_diamond">Ромб</string>
+    <string name="qs_tile_shape_hexagon">Шестиугольник</string>
+    <string name="qs_tile_shape_clover">Клевер</string>
+    <string name="qs_tile_shape_star">Звезда</string>
+    <string name="qs_tile_shape_pentagon">Пятиугольник</string>
+    <string name="qs_tile_shape_octagon">Восьмиугольник</string>
+    <string name="qs_tile_shape_flower">Цветок</string>
+    <string name="qs_tile_shape_bliss">Bliss</string>
+    <string name="qs_tile_opacity_title">Прозрачность плиток</string>
+    <string name="qs_tile_columns_title">Столбцы плиток QS</string>
+    <string name="qs_tile_qqs_rows_title">Строки быстрого QS</string>
+    <string name="qs_tile_qs_rows_title">Строки расширенного QS</string>
+    <string name="blissify_status_bar_title">Строка состояния</string>
+    <string name="blissify_statusbar_icons_title">Значки</string>
+    <string name="blissify_statusbar_padding_title">Отступы</string>
+    <string name="blissify_system_title">Система</string>
+    <string name="blissify_system_subtitle">Фонарик, Прочее</string>
+    <string name="blissify_system_flashlight_title">Фонарик</string>
+    <string name="blissify_system_misc_category_title">Прочее</string>
+    <string name="blissify_appearance_title">Внешний вид</string>
+    <string name="blissify_appearance_subtitle">Monet, Шрифты, Анимации</string>
+    <string name="blissify_about_title">О проекте</string>
+    <string name="blissify_about_subtitle">Люди, стоящие за этим проектом с открытым исходным кодом</string>
+
+    <!-- Фрагмент «О проекте» -->
+    <string name="about_blissroms_category_title">BlissRoms</string>
+    <string name="about_blissos_category_title">BlissOS</string>
+    <string name="about_links_category_title">Ссылки</string>
+    <string name="about_blissroms_website_title">Сайт BlissRoms</string>
+    <string name="about_blissos_website_title">Сайт BlissOS</string>
+
+    <!-- Общее -->
+    <string name="enable">Включить</string>
+    <string name="disable">Выключить</string>
+
+    <!-- Единицы измерения -->
+    <string name="unit_milliseconds">миллисекунд</string>
+    <string name="unit_pixels" translatable="false">dp</string>
+    <string name="unit_seconds">секунд</string>
+
+    <!-- Заголовки раздела кнопок и жестов -->
+    <string name="blissify_input_buttons_title">Кнопки</string>
+    <string name="blissify_input_power_button_title">Кнопка питания</string>
+    <string name="blissify_input_volume_buttons_title">Кнопки громкости</string>
+    <string name="blissify_input_gestures_title">Системные жесты</string>
+
+    <!-- Навигация -->
+    <string name="system_navigation_summary">Настройка меню навигации</string>
+
+    <!-- Выбор цвета -->
+    <string name="dialog_color_picker">Выбор цвета</string>
+    <string name="press_color_to_apply">Нажмите на цвет ниже для применения</string>
+    <string name="arrow_right" translatable="false">→</string>
+    <string name="arrow_down" translatable="false">↓</string>
+    <string name="hex" translatable="false">Hex:</string>
+    <string name="hex_hint" translatable="false">#ff000000</string>
+    <string name="set">Установить</string>
+    <string name="color_default">По умолчанию</string>
+
+    <!-- Пользовательский ползунок -->
+    <string name="custom_seekbar_value">Значение: <xliff:g id="v">%s</xliff:g></string>
+    <string name="custom_seekbar_default_value">по умолчанию</string>
+    <string name="custom_seekbar_default_value_to_set">Значение по умолчанию: <xliff:g id="v">%s</xliff:g>\nДолгое нажатие для установки</string>
+    <string name="custom_seekbar_default_value_is_set">Значение по умолчанию установлено</string>
+
+    <!-- Строка состояния -->
+    <string name="status_bar_title">Строка состояния</string>
+    <string name="status_bar_quick_qs_pulldown_title">Быстрое открытие</string>
+    <string name="status_bar_quick_qs_pulldown_summary">Смахивание с %1$s края строки состояния открывает Быстрые настройки</string>
+    <string name="status_bar_quick_qs_pulldown_summary_left">Левого</string>
+    <string name="status_bar_quick_qs_pulldown_summary_right">Правого</string>
+    <string name="status_bar_quick_qs_pulldown_off">Выключено</string>
+    <string name="status_bar_quick_qs_pulldown_left">Слева</string>
+    <string name="status_bar_quick_qs_pulldown_right">Справа</string>
+    <string name="status_bar_double_tap_to_sleep_title">Двойное нажатие для сна</string>
+    <string name="status_bar_double_tap_to_sleep_summary">Двойное нажатие на строку состояния для выключения экрана</string>
+
+    <!-- Строка состояния — значки -->
+    <string name="status_bar_system_icons_title">Системные значки</string>
+    <string name="status_bar_system_icons_summary">Управление отображением значков в строке состояния</string>
+
+    <!-- Строка состояния — Часы -->
+    <string name="status_bar_clock_title">Часы</string>
+
+    <string name="status_bar_clock_show_seconds_title">Показывать секунды</string>
+    <string name="status_bar_clock_show_seconds_summary">Отображать часы, минуты и секунды</string>
+
+    <string name="status_bar_clock_auto_hide_title">Автоскрытие</string>
+    <string name="status_bar_clock_auto_hide_summary">Скрывать часы, если виден рабочий стол</string>
+
+    <string name="status_bar_clock_position_title">Положение часов</string>
+    <string name="status_bar_clock_position_right">Справа</string>
+    <string name="status_bar_clock_position_left">Слева</string>
+    <string name="status_bar_clock_position_center">По центру</string>
+
+    <string name="status_bar_am_pm_title">Стиль AM/PM</string>
+    <string name="status_bar_am_pm_info">Включён 24-часовой формат</string>
+    <string name="status_bar_am_pm_normal">Обычный</string>
+    <string name="status_bar_am_pm_small">Маленький</string>
+    <string name="status_bar_am_pm_hidden">Скрыть</string>
+
+    <!-- Строка состояния — Батарея -->
+    <string name="status_bar_battery_title">Индикатор батареи</string>
+    <string name="status_bar_battery_style_title">Стиль индикатора батареи</string>
+    <string name="status_bar_battery_style_icon_landscape">Горизонтальный значок</string>
+    <string name="status_bar_battery_style_circle">Круг</string>
+    <string name="status_bar_battery_style_dotted_circle">Пунктирный круг</string>
+    <string name="status_bar_battery_style_text">Текст</string>
+
+    <!-- Строка состояния — Процент заряда -->
+    <string name="status_bar_battery_percentage_title">Процент заряда</string>
+    <string name="status_bar_battery_percentage_default">Скрыт</string>
+    <string name="status_bar_battery_percentage_text_inside">Внутри значка</string>
+    <string name="status_bar_battery_percentage_text_next">Рядом со значком</string>
+
+    <!-- Строка состояния — Яркость -->
+    <string name="status_bar_brightness_slider_title">Ползунок яркости</string>
+    <string name="status_bar_brightness_slider_summary">Регулировка яркости из Быстрых настроек</string>
+    <string name="status_bar_brightness_slider_auto_title">Автояркость</string>
+    <string name="status_bar_brightness_slider_auto_summary">Показывать переключатель адаптивной яркости рядом с ползунком</string>
+    <string name="status_bar_brightness_slider_show_never">Никогда не показывать</string>
+    <string name="status_bar_brightness_slider_show_expanded">Показывать при раскрытии</string>
+    <string name="status_bar_brightness_slider_show_always">Показывать всегда</string>
+    <string name="status_bar_brightness_slider_position_title">Положение ползунка яркости</string>
+    <string name="status_bar_brightness_slider_position_top">Сверху</string>
+    <string name="status_bar_brightness_slider_position_bottom">Снизу</string>
+
+    <!-- Мигание фонарика при входящих вызовах -->
+    <string name="flashlight_on_call_title">Мигание фонарика при звонке</string>
+    <string name="flashlight_on_call_disabled">Выключено</string>
+    <string name="flashlight_on_call_ringer">Только в режиме звонка</string>
+    <string name="flashlight_on_call_silent">Только в беззвучном режиме</string>
+    <string name="flashlight_on_call_always">Всегда</string>
+    <string name="flashlight_on_call_ignore_dnd_title">Игнорировать режим «Не беспокоить»</string>
+    <string name="flashlight_on_call_ignore_dnd_summary">Мигать фонариком при активном режиме «Не беспокоить»</string>
+    <string name="flashlight_on_call_rate_title">Частота мигания</string>
+    <string name="unit_hz">Гц</string>
+
+    <!-- Темы -->
+    <string name="themes_monet_category">Monet</string>
+    <string name="themes_monet_title">Настройки Monet</string>
+    <string name="themes_monet_summary">Настройте встроенный движок тем Android</string>
+    <string name="themes_fonts_category">Шрифты</string>
+    <string name="themes_system_font_title">Системный шрифт</string>
+    <string name="themes_system_font_summary">Установить стиль системного шрифта</string>
+    <string name="themes_udfps_icon_title">Значок UDFPS</string>
+    <string name="themes_udfps_icon_summary">Установить стиль значка UDFPS</string>
+    <string name="themes_udfps_animation_title">Анимация UDFPS</string>
+    <string name="themes_udfps_animation_summary">Установить стиль анимации UDFPS</string>
+    <string name="themes_animations_category">Анимации</string>
+
+    <!-- Движок Monet -->
+    <string name="monet_engine_custom_color_title">Цвет акцента</string>
+    <string name="monet_engine_custom_color_summary">Выбрать произвольный цвет акцента</string>
+    <string name="monet_engine_custom_bgcolor_title">Цвет фона</string>
+    <string name="monet_engine_custom_bgcolor_summary">Выбрать произвольный цвет фона</string>
+    <string name="monet_engine_color_override_title">Пользовательский цвет</string>
+    <string name="monet_engine_luminance_factor_title">Яркость</string>
+    <string name="monet_engine_luminance_factor_summary">Более высокие значения дают более яркие цве��а</string>
+    <string name="monet_engine_chroma_factor_title">Насыщенность</string>
+    <string name="monet_engine_chroma_factor_summary">Более высокие значения дают более насыщенные цвета</string>
+    <string name="monet_engine_whole_palette_title">Вся палитра</string>
+    <string name="monet_engine_whole_palette_summary">Применять настройки яркости и насыщенности ко вторичным цветам</string>
+    <string name="monet_engine_tint_background_title">Тонировать фон</string>
+    <string name="monet_engine_tint_background_summary">Применять настройки яркости и насыщенности к цветам фона</string>
+    <string name="monet_engine_style_title">Стиль темы</string>
+    <string name="monet_engine_style_tonal_spot">Тональное пятно (по умолчанию)</string>
+    <string name="monet_engine_style_vibrant">Насыщенный</string>
+    <string name="monet_engine_style_expressive">Экспрессивный</string>
+    <string name="monet_engine_style_spritz">Шприц</string>
+    <string name="monet_engine_style_rainbow">Радуга</string>
+    <string name="monet_engine_style_fruit_salad">Фруктовый салат</string>
+    <string name="monet_engine_style_monochromatic">Монохромный</string>
+    <string name="monet_engine_color_source_title">Источник цвета</string>
+    <string name="monet_engine_color_source_both">Оба (по умолчанию)</string>
+    <string name="monet_engine_color_source_home">Обои рабочего стола</string>
+    <string name="monet_engine_color_source_lock">Обои экрана блокировки</string>
+    <string name="monet_engine_color_source_preset">Предустановка</string>
+
+    <!-- Конфигурация USB -->
+    <string name="usb_default_config_title">Конфигурация USB</string>
+    <string name="usb_default_config_summary">Выберите поведение по умолчанию при подключении устройства по USB</string>
+
+    <!-- Строка состояния / Полоса заряда -->
+    <string name="status_bar_battery_bar_title">Полоса заряда</string>
+    <string name="status_bar_battery_bar_summary">Отображение и настройка полосы заряда над строкой состояния</string>
+    <string name="battery_bar_color">Цвет</string>
+    <string name="battery_bar_charging_color">Цвет при зарядке</string>
+    <string name="battery_bar_battery_low_color">Цвет при низком заряде</string>
+    <string name="battery_bar_style_title">Выравнивание</string>
+    <string name="battery_bar_thickness_title">Толщина</string>
+    <string name="battery_bar_animate_title">Анимация зарядки</string>
+    <string name="battery_bar_style_regular">Обычный</string>
+    <string name="battery_bar_style_center_mirrored">От центра</string>
+    <string name="battery_bar_style_reversed">Обратный</string>
+    <string name="battery_bar_use_charging_color">Пользовательский цвет зарядки</string>
+    <string name="battery_bar_blend_color_title">Смешивание цветов</string>
+    <string name="battery_bar_blend_color_summary">Плавный переход цветов в зависимости от уровня заряда</string>
+    <string name="battery_bar_blend_color_reverse_title">Обратное направление цвета</string>
+    <string name="battery_bar_blend_color_reverse_summary_off">Полный &#8594; пустой: красный &#8592; зелёный &#8592; синий &#8592; красный</string>
+    <string name="battery_bar_blend_color_reverse_summary_on">Полный &#8594; пустой: красный &#8594; зелёный &#8594; синий &#8594; красный</string>
+
+    <!-- Двойное нажатие на экран блокировки для сна -->
+    <string name="double_tap_to_sleep_lockscreen_title">Двойное нажатие для сна</string>
+    <string name="double_tap_to_sleep_lockscreen_summary">Двойное нажатие на экран блокировки для перевода устройства в сон</string>
+
+    <!-- Цветные значки -->
+    <string name="status_bar_colored_icons_title">Цветные значки</string>
+    <string name="status_bar_colored_icons_summary">Использовать значки приложений для уведомлений</string>
+
+    <!-- Счётчики уведомлений -->
+    <string name="status_bar_notif_count_title">Счётчик уведомлений</string>
+    <string name="status_bar_notif_count_summary">Отображать количество непрочитанных уведомлений на значке каждого приложения</string>
+
+    <!-- Заряд Bluetooth -->
+    <string name="status_bar_bluetooth_battery_title">Заряд Bluetooth-устройства</string>
+    <string name="status_bar_bluetooth_battery_summary">Отображать уровень заряда подключённого Bluetooth-устройства, если доступно</string>
+
+    <!-- Индикаторы приватности -->
+    <string name="status_bar_privacy_indicators_category">Индикаторы приватности</string>
+    <string name="status_bar_mic_camera_privacy_indicator_title">Микрофон и камера</string>
+    <string name="status_bar_mic_camera_privacy_indicator_summary">Показывать индикатор при обращении приложения к микрофону или камере</string>
+    <string name="status_bar_location_privacy_indicator_title">Геолокация</string>
+    <string name="status_bar_location_privacy_indicator_summary">Показывать индикатор при обращении приложения к местоположению</string>
+    <string name="status_bar_projection_privacy_indicator_title">Трансляция экрана</string>
+    <string name="status_bar_projection_privacy_indicator_summary">Показывать индикатор при трансляции экрана</string>
+
+    <!-- Сетевой трафик -->
+    <string name="status_bar_network_traffic_settings_title">Монитор сетевого трафика</string>
+    <string name="status_bar_network_traffic_settings_summary">Отображение и настройка текущего уровня сетевого трафика</string>
+    <string name="network_traffic_location_title">Расположение</string>
+    <string name="network_traffic_location_disable">Выключено</string>
+    <string name="network_traffic_location_statusbar">Строка состояния</string>
+    <string name="network_traffic_location_quick_statusbar">Быстрая строка состояния</string>
+    <string name="network_traffic_mode_title">Режим отображения</string>
+    <string name="network_traffic_mode_up">Только загрузка</string>
+    <string name="network_traffic_mode_down">Только скачивание</string>
+    <string name="network_traffic_mode_all">Загрузка и скачивание</string>
+    <string name="network_traffic_autohide">Автоскрытие</string>
+    <string name="network_traffic_autohide_summary">Скрывать монитор трафика при неактивности</string>
+    <string name="network_traffic_autohide_kilobits" translatable="false">Кб/с</string>
+    <string name="network_traffic_autohide_kilobytes" translatable="false">КБ/с</string>
+    <string name="network_traffic_autohide_threshold">Порог неактивности</string>
+    <string name="network_traffic_refresh_interval_title">Интервал обновления</string>
+    <string name="network_traffic_refresh_interval_summary">Период повторного измерения скорости</string>
+    <string name="network_traffic_units_title">Единицы измерения трафика</string>
+    <string name="network_traffic_units_bits">Бит в секунду (б/с)</string>
+    <string name="network_traffic_units_kilobits">Килобит в секунду (кб/с)</string>
+    <string name="network_traffic_units_megabits">Мегабит в секунду (Мб/с)</string>
+    <string name="network_traffic_units_bytes">Байт в секунду (Б/с)</string>
+    <string name="network_traffic_units_kilobytes">Килобайт в секунду (КБ/с)</string>
+    <string name="network_traffic_units_megabytes">Мегабайт в секунду (МБ/с)</string>
+    <string name="network_traffic_hidearrow">Скрыть стрелки</string>
+    <string name="network_traffic_hidearrow_summary">Скрыть стрелки индикатора сетевого трафика</string>
+
+    <!-- Отступы строки состояния -->
+    <string name="statusbar_extra_padding_category">Дополнительные отступы</string>
+    <string name="statusbar_extra_padding_start_title">Отступ слева</string>
+    <string name="statusbar_extra_padding_top_title">Отступ сверху</string>
+    <string name="statusbar_extra_padding_end_title">Отступ справа</string>
+
+    <!-- Заголовки разделов экрана блокировки -->
+    <string name="blissify_lockscreen_interface_title">Интерфейс</string>
+    <string name="blissify_lockscreen_fingerprint_title">Отпечаток пальца</string>
+    <string name="blissify_lockscreen_udfps_settings_title">Настройки UDFPS</string>
+    <string name="blissify_lockscreen_vibrations_title">Вибрация</string>
+    <string name="blissify_lockscreen_weather_title">Погода</string>
+    <string name="blissify_lockscreen_powermenu_title">Меню питания</string>
+
+    <!-- Экран блокировки -->
+    <string name="lock_screen_charging_stats_title">Статистика зарядки</string>
+    <string name="lock_screen_charging_stats_summary">Отображать ток, напряжение, мощность и температуру при зарядке</string>
+
+    <!-- Диалог перезапуска SystemUI -->
+    <string name="systemui_restart_title">Требуется перезапуск SystemUI</string>
+    <string name="systemui_restart_message">Для применения изменений необходим перезапуск SystemUI. Перезапустить сейчас?</string>
+    <string name="systemui_restart_yes">Да</string>
+    <string name="systemui_restart_not_now">Не сейчас</string>
+    <string name="systemui_restart_process">Перезапуск SystemUI для применения изменений…</string>
+
+    <!-- Smartspace -->
+    <string name="lockscreen_smartspace_title">Smartspace</string>
+    <string name="lockscreen_smartspace_summary">Показывать Google Smartspace при наличии</string>
+
+    <!-- Погода OmniJaws -->
+    <string name="blissify_omnijaws_weather_title">Погода OmniJaws</string>
+    <string name="blissify_omnijaws_disable_smartspace_toast">Отключите Smartspace для включения погоды OmniJaws</string>
+
+    <!-- Погода -->
+    <string name="weather_settings_title">Настройки погоды</string>
+    <string name="weather_settings_summary">Настройте пакет значков и службу погоды</string>
+    <string name="lockscreen_weather_summary">Отображать текущую погоду</string>
+    <string name="lockscreen_weather_enabled_info">Требуется настроенная служба погоды и отключённый Smartspace</string>
+    <string name="lockscreen_weather_service_missing">Служба погоды OmniJaws не установлена</string>
+    <string name="lockscreen_weather_smartspace_active">Отключите Smartspace для использования погоды OmniJaws</string>
+    <string name="lockscreen_weather_not_configured">Настройте службу погоды OmniJaws для начала работы</string>
+    <string name="lockscreen_weather_location_title">Текущее местоположение</string>
+    <string name="lockscreen_weather_location_summary">Отображать текущее местоположение погоды</string>
+    <string name="lockscreen_weather_text_title">Текущие условия</string>
+    <string name="lockscreen_weather_text_summary">Отображать краткое описание текущих погодных условий</string>
+    <string name="lockscreen_weather_wind_info_title">Информация о ветре</string>
+    <string name="lockscreen_weather_wind_info_summary">Отображать текущую скорость и направление ветра</string>
+    <string name="lockscreen_weather_humidity_info_title">Информация о влажности</string>
+    <string name="lockscreen_weather_humidity_info_summary">Отображать текущую влажность в процентах</string>
+
+    <!-- Экран блокировки — анимация пульсации -->
+    <string name="lock_screen_fingerprint_category">Отпечаток пальца</string>
+    <string name="lock_screen_fingerprint_ripple_title">Анимация пульсации</string>
+    <string name="lock_screen_fingerprint_ripple_summary">Показывать анимацию пульсации при разблокировке отпечатком пальца</string>
+
+    <!-- Меню питания -->
+    <string name="power_menu_style_title">Стиль меню питания</string>
+    <string name="power_menu_style_default">По умолчанию</string>
+    <string name="power_menu_style_fullscreen">Asus</string>
+    <string name="power_menu_lock_screen_category">Экран блокировки</string>
+    <string name="power_menu_lock_screen_secure_title">Показывать на заблокированном экране</string>
+    <string name="power_menu_lock_screen_secure_summary">Показывать меню питания при заблокированном устройстве</string>
+
+    <!-- Вибрация при работе с отпечатком пальца -->
+    <string name="lock_screen_fingerprint_success_vibration_title">Вибрация при успешной аутентификации</string>
+    <string name="lock_screen_fingerprint_success_vibration_summary">Вибрировать при успешном распознавании отпечатка пальца</string>
+    <string name="lock_screen_fingerprint_error_vibration_title">Вибрация при ошибке аутентификации</string>
+    <string name="lock_screen_fingerprint_error_vibration_summary">Вибрировать при неудачном распознавании отпечатка пальца</string>
+
+    <!-- Название оператора на экране блокировки -->
+    <string name="status_bar_carrier_lock_screen_title">Название оператора на экране блокировки</string>
+    <string name="status_bar_carrier_lock_screen_summary">Отображать название оператора в строке состояния экрана блокировки</string>
+
+    <!-- DNS-параметры -->
+    <string name="private_dns_mode_cloudflare_block_malware" translatable="false">Cloudflare Block Malware DNS</string>
+    <string name="private_dns_hostname_cloudflare_block_malware" translatable="false">security.cloudflare-dns.com</string>
+    <string name="private_dns_mode_cloudflare_block_malware_and_adult_content" translatable="false">Cloudflare Block Malware and Adult Content DNS</string>
+    <string name="private_dns_hostname_cloudflare_block_malware_and_adult_content" translatable="false">family.cloudflare-dns.com</string>
+    <string name="private_dns_mode_adguard" translatable="false">AdGuard DNS</string>
+    <string name="private_dns_hostname_adguard" translatable="false">dns.adguard.com</string>
+    <string name="private_dns_mode_open_dns" translatable="false">Open DNS</string>
+    <string name="private_dns_hostname_open_dns" translatable="false">dns.opendns.com</string>
+    <string name="private_dns_mode_cleanbrowsing" translatable="false">Cleanbrowsing DNS</string>
+    <string name="private_dns_hostname_cleanbrowsing" translatable="false">security-filter-dns.cleanbrowsing.org</string>
+    <string name="private_dns_mode_quad9" translatable="false">Quad9 DNS</string>
+    <string name="private_dns_hostname_quad9" translatable="false">dns.quad9.net</string>
+    <string name="private_dns_mode_quad9_unsecured" translatable="false">Quad9 Unsecured DNS</string>
+    <string name="private_dns_hostname_quad9_unsecured" translatable="false">dns10.quad9.net</string>
+    <string name="private_dns_mode_quad9_ecs" translatable="false">Quad9 with ECS DNS</string>
+    <string name="private_dns_hostname_quad9_ecs" translatable="false">dns11.quad9.net</string>
+    <string name="private_dns_mode_quad9_unsecured_ecs" translatable="false">Quad9 Unsecured with ECS DNS</string>
+    <string name="private_dns_hostname_quad9_unsecured_ecs" translatable="false">dns12.quad9.net</string>
+    <string name="private_dns_mode_comss" translatable="false">Comss DNS</string>
+    <string name="private_dns_hostname_comss" translatable="false">dns.comss.one</string>
+
+    <!-- Блокировка датчиков для приложений -->
+    <string name="choose_app">Выбрать приложение</string>
+    <string name="delete_message">Удалить выбранный элемент?</string>
+    <string name="sensor_block_title">Блокировка датчиков для приложений</string>
+    <string name="sensor_block_summary">Блокировать доступ к определённым датчикам для экономии заряда</string>
+    <string name="sensor_block_app_picker_title">Блокировать датчики для этих приложений</string>
+    <string name="add_sensor_block_package_title">Добавить приложения для блокировки датчиков</string>
+    <string name="add_sensor_block_package_summary">Датчики значительного движения, акселерометр и датчик линейного ускорения будут заблокированы для выбранных приложений</string>
+
+    <!-- ANBI -->
+    <string name="anbi_title">Случайные касания</string>
+    <string name="anbi_summary">Предотвращать взаимодействие с кнопками навигации при касании экрана</string>
+
+    <!-- Использование данных в подвале QS -->
+    <string name="quick_settings_interface_category">Интерфейс</string>
+    <string name="quick_settings_data_usage_title">Использование данных</string>
+    <string name="quick_settings_data_usage_summary">Отображать сводку об использовании данных в подвале быстрых настроек</string>
+
+    <!-- Действие смахивания тремя пальцами -->
+    <string name="three_fingers_swipe_title">Смахивание тремя пальцами</string>
+    <string name="hardware_keys_action_nothing">Нет действия</string>
+    <string name="hardware_keys_action_menu">Открыть/закрыть меню</string>
+    <string name="hardware_keys_action_app_switch">Переключатель недавних приложений</string>
+    <string name="hardware_keys_action_search">Поисковый ассистент</string>
+    <string name="hardware_keys_action_voice_search">Голосовой поиск</string>
+    <string name="hardware_keys_action_in_app_search">Поиск в приложении</string>
+    <string name="hardware_keys_action_launch_camera">Запустить камеру</string>
+    <string name="hardware_keys_action_sleep">Выключить экран</string>
+    <string name="hardware_keys_action_last_app">Последнее приложение</string>
+    <string name="hardware_keys_action_split_screen">Разделённый экран</string>
+    <string name="hardware_keys_action_close_app">Закрыть приложение</string>
+    <string name="hardware_keys_action_play_pause_music">Воспроизведение/пауза музыки</string>
+    <string name="hardware_keys_action_torch">Включить/выключить фонарик</string>
+    <string name="hardware_keys_action_screenshot">Сделать снимок экрана</string>
+    <string name="hardware_keys_action_volume_panel">Открыть/закрыть панель громкости</string>
+    <string name="hardware_keys_action_clear_all_notifications">Очистить все уведомления</string>
+    <string name="hardware_keys_action_notifications_panel">Открыть/закрыть панель уведомлений</string>
+    <string name="hardware_keys_action_expand_qs_panel">Развернуть панель быстрых настроек</string>
+    <string name="hardware_keys_action_ringer_modes">Изменить режим звонка</string>
+
+    <!-- Описания переходов -->
+    <string name="blissify_input_buttons_summary">Настройка действий и поведения аппаратных кнопок</string>
+    <string name="blissify_input_gestures_summary">Настройка системных жестов</string>
+    <string name="blissify_lockscreen_interface_summary">Настройка макета и внешнего вида экрана блокировки</string>
+    <string name="blissify_lockscreen_fingerprint_summary">Анимация пульсации, настройка UDFPS и вибрационная обратная связь</string>
+    <string name="blissify_lockscreen_weather_summary">Показывать информацию о погоде на экране блокировки</string>
+    <string name="blissify_lockscreen_powermenu_summary">Управление видимостью меню питания на экране блокировки</string>
+    <string name="blissify_omnijaws_weather_summary">Настройка провайдера погоды OmniJaws</string>
+    <string name="blissify_lockscreen_udfps_settings_summary">Настройка значка и стиля анимации встроенного сканера отпечатков</string>
+    <string name="blissify_lockscreen_vibrations_summary">Настройка вибрационной обратной связи для событий отпечатка пальца</string>
+    <string name="blissify_statusbar_icons_summary">Управление видимостью и цветом значков строки состояния</string>
+    <string name="blissify_statusbar_clock_summary">Настройка положения, формата и видимости часов</string>
+    <string name="blissify_statusbar_battery_summary">Выбор стиля значка батареи и отображения процента</string>
+    <string name="blissify_statusbar_privacy_summary">Управление индикаторами микрофона, камеры и геолокации</string>
+    <string name="blissify_statusbar_padding_summary">Настройка начального, верхнего и конечного отступов строки состояния</string>
+    <string name="blissify_status_bar_summary">Значки, часы, батарея и настройки отступов</string>
+    <string name="blissify_quicksettings_summary">Стиль панели, быстрое открытие, использование данных и ползунок яркости</string>
+    <string name="blissify_brightness_slider_summary">Управление положением и поведением ползунка яркости</string>
+    <string name="blissify_system_flashlight_summary">Мигание фонарика при входящих звонках</string>
+    <string name="blissify_system_misc_summary">Блокировка датчиков, навигация и конфигурация USB</string>
+    <string name="blissify_input_power_button_summary">Настройка действий и поведения кнопки питания</string>
+    <string name="blissify_input_volume_buttons_summary">Настройка действий и поведения кнопок громкости</string>
+
+    <!-- Анимация выключения экрана -->
+    <string name="screen_off_animation_title">Анимация выключения экрана</string>
+    <string name="screen_off_animation_default">По умолчанию</string>
+    <string name="screen_off_animation_crt">ЭЛТ</string>
+    <string name="screen_off_animation_scale">Уменьшение</string>
+    <string name="screen_off_animation_fade">Затухание</string>
+    <string name="screen_off_animation_collapse">Схлопывание</string>
+    <string name="screen_off_animation_radial">Радиальное смахивание</string>
+    <string name="screen_off_animation_pixel_dissolve">Пиксельное растворение</string>
+    <string name="screen_off_animation_tv_static">Телевизионный шум</string>
+    <string name="screen_off_animation_pixelate">Пикселизация</string>
+    <string name="screen_off_animation_blinds">Жалюзи</string>
+
+</resources>
