@@ -212,6 +212,7 @@ BOARD_KERNEL_CMDLINE := \
     lpm_levels.sleep_disabled=1 \
     sched_enable_hmp=1 \
     sched_enable_power_aware=1 \
+    cgroup_no_v1=cpu,cpuacct \
     service_locator.enable=1 \
     printk.devkmsg=on \
     usbcore.autosuspend=7

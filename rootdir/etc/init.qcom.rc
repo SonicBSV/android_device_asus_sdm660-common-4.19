@@ -1,9 +1,6 @@
 # Copyright (c) 2009-2012, 2014-2021, The Linux Foundation. All rights reserved.
 #
-# ASUS X00TD / X01BD — init.qcom.rc
-# Kernel 4.19, Android 15/16, SDM660/SDM636
-# Tuned for FBE v1 + legacy Keymaster 3.0
-# Migrated from SchedTune to UCLAMP
+# ASUS X00TD / X01BD — init.qcom.rc (CGROUP V2 & UCLAMP)
 
 import /vendor/etc/init/hw/init.qcom.usb.rc
 import /vendor/etc/init/hw/init.target.rc
@@ -18,20 +15,22 @@ import /vendor/etc/init/hw/init.uclamp.rc
 # early-init
 # ─────────────────────────────────────────────────────────────
 on early-init
+    # Создаем базовые папки для v1
     mkdir /dev/cpuset 0750 system system
     mkdir /dev/cpuctl 0755 system system
 
     chown system graphics /sys/class/drm/card0/device/power/control
-
     chown root system /dev/kmsg
     chmod 0620 /dev/kmsg
-
 
 # ─────────────────────────────────────────────────────────────
 # init
 # ─────────────────────────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────
+# init
+# ─────────────────────────────────────────────────────────────
 on init
-    # ── cpuset sub-groups ──
+    # 1. Создаем подгруппы cpuset (cgroup v1)
     mkdir /dev/cpuset/foreground        0750 system system
     mkdir /dev/cpuset/background        0750 system system
     mkdir /dev/cpuset/system-background 0750 system system
@@ -52,108 +51,74 @@ on init
     chmod 0664 /dev/cpuset/top-app/cgroup.procs
     chmod 0664 /dev/cpuset/restricted/cgroup.procs
 
-    # ── cpuctl sub-groups for UCLAMP ──
-    mkdir /dev/cpuctl/top-app           0755 system system
-    mkdir /dev/cpuctl/foreground        0755 system system
-    mkdir /dev/cpuctl/background        0755 system system
-    mkdir /dev/cpuctl/system-background 0755 system system
-    mkdir /dev/cpuctl/rt                0755 system system
+    # 2. Активируем CPU контроллер в корне cgroup v2
+    write /sys/fs/cgroup/cgroup.subtree_control "+cpu"
 
-    # cpuctl tasks permissions
-    chown system system /dev/cpuctl/tasks
-    chown system system /dev/cpuctl/top-app/tasks
-    chown system system /dev/cpuctl/foreground/tasks
-    chown system system /dev/cpuctl/background/tasks
-    chown system system /dev/cpuctl/system-background/tasks
-    chown system system /dev/cpuctl/rt/tasks
+    # 3. Создаем подгруппы планировщика напрямую в cgroup v2
+    mkdir /sys/fs/cgroup/top-app           0755 system system
+    mkdir /sys/fs/cgroup/foreground        0755 system system
+    mkdir /sys/fs/cgroup/background        0755 system system
+    mkdir /sys/fs/cgroup/system-background 0755 system system
+    mkdir /sys/fs/cgroup/rt                0755 system system
 
-    chmod 0664 /dev/cpuctl/tasks
-    chmod 0664 /dev/cpuctl/top-app/tasks
-    chmod 0664 /dev/cpuctl/foreground/tasks
-    chmod 0664 /dev/cpuctl/background/tasks
-    chmod 0664 /dev/cpuctl/system-background/tasks
-    chmod 0664 /dev/cpuctl/rt/tasks
+    # 4. Выдаем права пользователю system на управление UCLAMP
+    chown system system /sys/fs/cgroup/cgroup.procs
+    chown system system /sys/fs/cgroup/top-app/cgroup.procs
+    chown system system /sys/fs/cgroup/foreground/cgroup.procs
+    chown system system /sys/fs/cgroup/background/cgroup.procs
+    chown system system /sys/fs/cgroup/system-background/cgroup.procs
+    chown system system /sys/fs/cgroup/rt/cgroup.procs
 
-    # cpuctl cgroup.procs permissions
-    chown system system /dev/cpuctl/cgroup.procs
-    chown system system /dev/cpuctl/top-app/cgroup.procs
-    chown system system /dev/cpuctl/foreground/cgroup.procs
-    chown system system /dev/cpuctl/background/cgroup.procs
-    chown system system /dev/cpuctl/system-background/cgroup.procs
-    chown system system /dev/cpuctl/rt/cgroup.procs
+    chmod 0664 /sys/fs/cgroup/cgroup.procs
+    chmod 0664 /sys/fs/cgroup/top-app/cgroup.procs
+    chmod 0664 /sys/fs/cgroup/foreground/cgroup.procs
+    chmod 0664 /sys/fs/cgroup/background/cgroup.procs
+    chmod 0664 /sys/fs/cgroup/system-background/cgroup.procs
+    chmod 0664 /sys/fs/cgroup/rt/cgroup.procs
 
-    chmod 0664 /dev/cpuctl/cgroup.procs
-    chmod 0664 /dev/cpuctl/top-app/cgroup.procs
-    chmod 0664 /dev/cpuctl/foreground/cgroup.procs
-    chmod 0664 /dev/cpuctl/background/cgroup.procs
-    chmod 0664 /dev/cpuctl/system-background/cgroup.procs
-    chmod 0664 /dev/cpuctl/rt/cgroup.procs
+    chown system system /sys/fs/cgroup/top-app/cpu.uclamp.min
+    chown system system /sys/fs/cgroup/top-app/cpu.uclamp.max
+    chown system system /sys/fs/cgroup/top-app/cpu.uclamp.latency_sensitive
+    chown system system /sys/fs/cgroup/foreground/cpu.uclamp.min
+    chown system system /sys/fs/cgroup/foreground/cpu.uclamp.max
+    chown system system /sys/fs/cgroup/foreground/cpu.uclamp.latency_sensitive
+    chown system system /sys/fs/cgroup/background/cpu.uclamp.min
+    chown system system /sys/fs/cgroup/background/cpu.uclamp.max
+    chown system system /sys/fs/cgroup/background/cpu.uclamp.latency_sensitive
+    chown system system /sys/fs/cgroup/system-background/cpu.uclamp.min
+    chown system system /sys/fs/cgroup/system-background/cpu.uclamp.max
+    chown system system /sys/fs/cgroup/system-background/cpu.uclamp.latency_sensitive
+    chown system system /sys/fs/cgroup/rt/cpu.uclamp.min
+    chown system system /sys/fs/cgroup/rt/cpu.uclamp.max
+    chown system system /sys/fs/cgroup/rt/cpu.uclamp.latency_sensitive
 
-    # cpuctl uclamp knobs — ownership
-    chown system system /dev/cpuctl/uclamp.min
-    chown system system /dev/cpuctl/uclamp.max
-    chown system system /dev/cpuctl/uclamp.latency_sensitive
+    chmod 0664 /sys/fs/cgroup/top-app/cpu.uclamp.min
+    chmod 0664 /sys/fs/cgroup/top-app/cpu.uclamp.max
+    chmod 0664 /sys/fs/cgroup/top-app/cpu.uclamp.latency_sensitive
+    chmod 0664 /sys/fs/cgroup/foreground/cpu.uclamp.min
+    chmod 0664 /sys/fs/cgroup/foreground/cpu.uclamp.max
+    chmod 0664 /sys/fs/cgroup/foreground/cpu.uclamp.latency_sensitive
+    chmod 0664 /sys/fs/cgroup/background/cpu.uclamp.min
+    chmod 0664 /sys/fs/cgroup/background/cpu.uclamp.max
+    chmod 0664 /sys/fs/cgroup/background/cpu.uclamp.latency_sensitive
+    chmod 0664 /sys/fs/cgroup/system-background/cpu.uclamp.min
+    chmod 0664 /sys/fs/cgroup/system-background/cpu.uclamp.max
+    chmod 0664 /sys/fs/cgroup/system-background/cpu.uclamp.latency_sensitive
+    chmod 0664 /sys/fs/cgroup/rt/cpu.uclamp.min
+    chmod 0664 /sys/fs/cgroup/rt/cpu.uclamp.max
+    chmod 0664 /sys/fs/cgroup/rt/cpu.uclamp.latency_sensitive
 
-    chown system system /dev/cpuctl/top-app/uclamp.min
-    chown system system /dev/cpuctl/top-app/uclamp.max
-    chown system system /dev/cpuctl/top-app/uclamp.latency_sensitive
-
-    chown system system /dev/cpuctl/foreground/uclamp.min
-    chown system system /dev/cpuctl/foreground/uclamp.max
-    chown system system /dev/cpuctl/foreground/uclamp.latency_sensitive
-
-    chown system system /dev/cpuctl/background/uclamp.min
-    chown system system /dev/cpuctl/background/uclamp.max
-    chown system system /dev/cpuctl/background/uclamp.latency_sensitive
-
-    chown system system /dev/cpuctl/system-background/uclamp.min
-    chown system system /dev/cpuctl/system-background/uclamp.max
-    chown system system /dev/cpuctl/system-background/uclamp.latency_sensitive
-
-    chown system system /dev/cpuctl/rt/uclamp.min
-    chown system system /dev/cpuctl/rt/uclamp.max
-    chown system system /dev/cpuctl/rt/uclamp.latency_sensitive
-
-    # cpuctl uclamp knobs — permissions
-    chmod 0664 /dev/cpuctl/uclamp.min
-    chmod 0664 /dev/cpuctl/uclamp.max
-    chmod 0664 /dev/cpuctl/uclamp.latency_sensitive
-
-    chmod 0664 /dev/cpuctl/top-app/uclamp.min
-    chmod 0664 /dev/cpuctl/top-app/uclamp.max
-    chmod 0664 /dev/cpuctl/top-app/uclamp.latency_sensitive
-
-    chmod 0664 /dev/cpuctl/foreground/uclamp.min
-    chmod 0664 /dev/cpuctl/foreground/uclamp.max
-    chmod 0664 /dev/cpuctl/foreground/uclamp.latency_sensitive
-
-    chmod 0664 /dev/cpuctl/background/uclamp.min
-    chmod 0664 /dev/cpuctl/background/uclamp.max
-    chmod 0664 /dev/cpuctl/background/uclamp.latency_sensitive
-
-    chmod 0664 /dev/cpuctl/system-background/uclamp.min
-    chmod 0664 /dev/cpuctl/system-background/uclamp.max
-    chmod 0664 /dev/cpuctl/system-background/uclamp.latency_sensitive
-
-    chmod 0664 /dev/cpuctl/rt/uclamp.min
-    chmod 0664 /dev/cpuctl/rt/uclamp.max
-    chmod 0664 /dev/cpuctl/rt/uclamp.latency_sensitive
-
-    # ── Memory cgroup ──
-    mkdir /sys/fs/cgroup/memory/bg 0750 root system
-    write /sys/fs/cgroup/memory/bg/memory.move_charge_at_immigrate 1
-    chown root system /sys/fs/cgroup/memory/bg/tasks
-    chmod 0660 /sys/fs/cgroup/memory/bg/tasks
+    # 5. Делаем симлинки для совместимости со старыми HAL-модулями
+    symlink /sys/fs/cgroup/top-app /dev/cpuctl/top-app
+    symlink /sys/fs/cgroup/foreground /dev/cpuctl/foreground
+    symlink /sys/fs/cgroup/background /dev/cpuctl/background
+    symlink /sys/fs/cgroup/system-background /dev/cpuctl/system-background
+    symlink /sys/fs/cgroup/rt /dev/cpuctl/rt
+    symlink /sys/fs/cgroup/cgroup.procs /dev/cpuctl/tasks
 
     # WPSS
     write /sys/kernel/icnss/wpss_boot 1
-
-    # Suspend mode
     write /sys/power/mem_sleep deep
-
-    # CPU accounting
-    mount cgroup none /acct cpuacct
-
 
 # ─────────────────────────────────────────────────────────────
 # post-fs
@@ -185,12 +150,18 @@ on early-boot
 on boot
     chmod 0444 /sys/devices/soc0/serial_number
 
-    # Initial cpusets (post_boot.sh sets final values)
-    write /dev/cpuset/background/cpus 0-3
-    write /dev/cpuset/system-background/cpus 0-3
-    write /dev/cpuset/restricted/cpus 0-3
-    write /dev/cpuset/foreground/cpus 0-7
-    write /dev/cpuset/top-app/cpus 0-7
+    # Initial cpusets for v2 (final values set in post_boot.sh)
+    write /sys/fs/cgroup/background/cpuset.mems 0
+    write /sys/fs/cgroup/system-background/cpuset.mems 0
+    write /sys/fs/cgroup/restricted/cpuset.mems 0
+    write /sys/fs/cgroup/foreground/cpuset.mems 0
+    write /sys/fs/cgroup/top-app/cpuset.mems 0
+
+    write /sys/fs/cgroup/background/cpuset.cpus 0-3
+    write /sys/fs/cgroup/system-background/cpuset.cpus 0-3
+    write /sys/fs/cgroup/restricted/cpuset.cpus 0-3
+    write /sys/fs/cgroup/foreground/cpuset.cpus 0-7
+    write /sys/fs/cgroup/top-app/cpuset.cpus 0-7
 
     setprop vendor.post_boot.parsed 0
 
@@ -232,7 +203,7 @@ on boot
     mkdir /dev/socket/qmux_radio 0770 radio radio
     chmod 2770 /dev/socket/qmux_radio
 
-    # Persist directories (legacy + treble)
+    # Persist directories
     mkdir /persist/drm 0770 system system
     mkdir /persist/bluetooth 0770 bluetooth bluetooth
     mkdir /persist/misc 0770 system system

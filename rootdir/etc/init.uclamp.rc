@@ -1,34 +1,27 @@
+# UCLAMP cgroup v2 configuration for SDM660/636 on Android 16/17
+
 on property:vendor.post_boot.parsed=1
-    write /proc/sys/kernel/sched_util_clamp_min 0
-    write /proc/sys/kernel/sched_util_clamp_max 1024
-    write /proc/sys/kernel/sched_util_clamp_min_rt_default 96
+    # top-app group (Активное приложение — максимальный приоритет)
+    write /sys/fs/cgroup/top-app/cpu.uclamp.min 20
+    write /sys/fs/cgroup/top-app/cpu.uclamp.max 100
+    write /sys/fs/cgroup/top-app/cpu.uclamp.latency_sensitive 1
 
-    # root cpu group defaults
-    write /dev/cpuctl/uclamp.min 0
-    write /dev/cpuctl/uclamp.max max
-    write /dev/cpuctl/uclamp.latency_sensitive 0
+    # foreground group (Приложения на переднем плане)
+    write /sys/fs/cgroup/foreground/cpu.uclamp.min 5
+    write /sys/fs/cgroup/foreground/cpu.uclamp.max 100
+    write /sys/fs/cgroup/foreground/cpu.uclamp.latency_sensitive 0
 
-    # top-app
-    write /dev/cpuctl/top-app/uclamp.min 20
-    write /dev/cpuctl/top-app/uclamp.max max
-    write /dev/cpuctl/top-app/uclamp.latency_sensitive 1
+    # background group (Фоновые тяжелые процессы — жесткое ограничение)
+    write /sys/fs/cgroup/background/cpu.uclamp.min 0
+    write /sys/fs/cgroup/background/cpu.uclamp.max 40
+    write /sys/fs/cgroup/background/cpu.uclamp.latency_sensitive 0
 
-    # foreground
-    write /dev/cpuctl/foreground/uclamp.min 10
-    write /dev/cpuctl/foreground/uclamp.max max
-    write /dev/cpuctl/foreground/uclamp.latency_sensitive 0
+    # system-background (Фоновые системные демоны)
+    write /sys/fs/cgroup/system-background/cpu.uclamp.min 0
+    write /sys/fs/cgroup/system-background/cpu.uclamp.max 50
+    write /sys/fs/cgroup/system-background/cpu.uclamp.latency_sensitive 0
 
-    # background
-    write /dev/cpuctl/background/uclamp.min 0
-    write /dev/cpuctl/background/uclamp.max 50
-    write /dev/cpuctl/background/uclamp.latency_sensitive 0
-
-    # system-background
-    write /dev/cpuctl/system-background/uclamp.min 0
-    write /dev/cpuctl/system-background/uclamp.max 40
-    write /dev/cpuctl/system-background/uclamp.latency_sensitive 0
-
-    # rt
-    write /dev/cpuctl/rt/uclamp.min 15
-    write /dev/cpuctl/rt/uclamp.max max
-    write /dev/cpuctl/rt/uclamp.latency_sensitive 1
+    # rt (Процессы реального времени, аудио и т.д.)
+    write /sys/fs/cgroup/rt/cpu.uclamp.min 30
+    write /sys/fs/cgroup/rt/cpu.uclamp.max 100
+    write /sys/fs/cgroup/rt/cpu.uclamp.latency_sensitive 1

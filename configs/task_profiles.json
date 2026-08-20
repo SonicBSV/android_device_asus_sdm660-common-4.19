@@ -1,9 +1,19 @@
 {
   "Attributes": [
     {
-      "Name": "CPUShares",
+      "Name": "CPUWeight",
       "Controller": "cpu",
-      "File": "cpu.shares"
+      "File": "cpu.weight"
+    },
+    {
+      "Name": "UClampMin",
+      "Controller": "cpu",
+      "File": "cpu.uclamp.min"
+    },
+    {
+      "Name": "UClampMax",
+      "Controller": "cpu",
+      "File": "cpu.uclamp.max"
     }
   ],
   "Profiles": [

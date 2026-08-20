@@ -1,17 +1,7 @@
 #!/vendor/bin/sh
 
 # ═══════════════════════════════════════════════════════════════════════════
-# init.qcom.post_boot.sh for SDM660/SDM636 on Kernel 4.19 (EAS + UCLAMP)
-# ASUS X00TD (ZenFone Max Pro M1) / X01BD (ZenFone Max Pro M2)
-#
-# Correct CPU topology:
-#   policy0 -> cpu0-3 -> Kryo 260 Silver (LITTLE)
-#   policy4 -> cpu4-7 -> Kryo 260 Gold   (BIG)
-#
-# No hardcoded CPU caps. Real min/max read from kernel sysfs.
-# Works automatically on both SDM636 and SDM660.
-#
-# SchedTune REMOVED — UCLAMP is configured via init.uclamp.rc
+# init.qcom.post_boot.sh for SDM660/SDM636 on Kernel 4.19 (EAS + UCLAMP + CGROUP V2)
 # ═══════════════════════════════════════════════════════════════════════════
 
 LOGTAG="post_boot_sdm660"
@@ -36,19 +26,16 @@ last_freq() {
 # 1. CPU GOVERNOR — SCHEDUTIL
 # ═══════════════════════════════════════════════════════════════════════════
 configure_cpu_governor() {
-    # Read real limits from kernel
     cpu0_hwmax="$(read_one /sys/devices/system/cpu/cpufreq/policy0/cpuinfo_max_freq)"
     cpu4_hwmax="$(read_one /sys/devices/system/cpu/cpufreq/policy4/cpuinfo_max_freq)"
     cpu0_hwmin="$(read_one /sys/devices/system/cpu/cpufreq/policy0/cpuinfo_min_freq)"
     cpu4_hwmin="$(read_one /sys/devices/system/cpu/cpufreq/policy4/cpuinfo_min_freq)"
 
-    # Try scaling_available_frequencies as fallback
     [ -z "$cpu0_hwmin" ] && cpu0_hwmin="$(first_freq /sys/devices/system/cpu/cpufreq/policy0/scaling_available_frequencies)"
     [ -z "$cpu4_hwmin" ] && cpu4_hwmin="$(first_freq /sys/devices/system/cpu/cpufreq/policy4/scaling_available_frequencies)"
     [ -z "$cpu0_hwmax" ] && cpu0_hwmax="$(last_freq  /sys/devices/system/cpu/cpufreq/policy0/scaling_available_frequencies)"
     [ -z "$cpu4_hwmax" ] && cpu4_hwmax="$(last_freq  /sys/devices/system/cpu/cpufreq/policy4/scaling_available_frequencies)"
 
-    # Final fallbacks (SDM636 values as safe minimum)
     [ -z "$cpu0_hwmin" ] && cpu0_hwmin=633600
     [ -z "$cpu4_hwmin" ] && cpu4_hwmin=1113600
     [ -z "$cpu0_hwmax" ] && cpu0_hwmax=1612800
@@ -57,7 +44,6 @@ configure_cpu_governor() {
     log -t "$LOGTAG" -p i "policy0 LITTLE: min=${cpu0_hwmin} max=${cpu0_hwmax}"
     log -t "$LOGTAG" -p i "policy4 BIG:    min=${cpu4_hwmin} max=${cpu4_hwmax}"
 
-    # LITTLE cluster: policy0 / cpu0-3
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor schedutil
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq "$cpu0_hwmin"
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq "$cpu0_hwmax"
@@ -65,7 +51,6 @@ configure_cpu_governor() {
     write /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us 20000
     write /sys/devices/system/cpu/cpufreq/policy0/schedutil/iowait_boost_enable 1
 
-    # BIG cluster: policy4 / cpu4-7
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_governor schedutil
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq "$cpu4_hwmin"
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq "$cpu4_hwmax"
@@ -73,7 +58,6 @@ configure_cpu_governor() {
     write /sys/devices/system/cpu/cpufreq/policy4/schedutil/down_rate_limit_us 40000
     write /sys/devices/system/cpu/cpufreq/policy4/schedutil/iowait_boost_enable 1
 
-    # Ensure all cores are online
     for cpu in /sys/devices/system/cpu/cpu[0-7]; do
         if [ -f "$cpu/online" ]; then
             echo 1 > "$cpu/online"
@@ -82,16 +66,21 @@ configure_cpu_governor() {
 }
 
 # ═══════════════════════════════════════════════════════════════════════════
-# 2. CPUSETS
+# 2. CPUSETS (MIGRATED TO CGROUP V2)
 # ═══════════════════════════════════════════════════════════════════════════
 configure_cpusets() {
-    # LITTLE = cpu0-3 → background tasks (power saving)
-    # BIG    = cpu4-7
+    write /dev/cpuset/background/mems 0
+    write /dev/cpuset/system-background/mems 0
+    write /dev/cpuset/restricted/mems 0
+    write /dev/cpuset/foreground/mems 0
+    write /dev/cpuset/top-app/mems 0
+
+    # LITTLE = cpu0-3
     write /dev/cpuset/background/cpus 0-3
     write /dev/cpuset/system-background/cpus 0-3
     write /dev/cpuset/restricted/cpus 0-3
 
-    # Foreground + Top-App: all cores
+    # All cores = cpu0-7
     write /dev/cpuset/foreground/cpus 0-7
     write /dev/cpuset/top-app/cpus 0-7
 }
@@ -111,7 +100,6 @@ configure_walt() {
 # 4. CORE CONTROL
 # ═══════════════════════════════════════════════════════════════════════════
 configure_core_ctl() {
-    # LITTLE cluster core_ctl = cpu0
     if [ -d /sys/devices/system/cpu/cpu0/core_ctl ]; then
         write /sys/devices/system/cpu/cpu0/core_ctl/min_cpus 2
         write /sys/devices/system/cpu/cpu0/core_ctl/max_cpus 4
@@ -121,7 +109,6 @@ configure_core_ctl() {
         write /sys/devices/system/cpu/cpu0/core_ctl/is_big_cluster 0
     fi
 
-    # BIG cluster core_ctl = cpu4
     if [ -d /sys/devices/system/cpu/cpu4/core_ctl ]; then
         write /sys/devices/system/cpu/cpu4/core_ctl/min_cpus 1
         write /sys/devices/system/cpu/cpu4/core_ctl/max_cpus 4
@@ -176,10 +163,9 @@ configure_bus_dcvs() {
 }
 
 # ═══════════════════════════════════════════════════════════════════════════
-# 6. I/O TUNING — final values after boot
+# 6. I/O TUNING
 # ═══════════════════════════════════════════════════════════════════════════
 configure_storage_io() {
-    # Internal eMMC
     if [ -b /dev/block/mmcblk0 ] || [ -d /sys/block/mmcblk0 ]; then
         write /sys/block/mmcblk0/queue/read_ahead_kb 128
         write /sys/block/mmcblk0/queue/iosched/slice_idle 0
@@ -187,7 +173,6 @@ configure_storage_io() {
         write /sys/block/mmcblk0/queue/iosched/back_seek_penalty 1
     fi
 
-    # SD Card
     if [ -b /dev/block/mmcblk1 ] || [ -d /sys/block/mmcblk1 ]; then
         write_str /sys/block/mmcblk1/queue/scheduler bfq
         write /sys/block/mmcblk1/queue/read_ahead_kb 128
@@ -195,7 +180,6 @@ configure_storage_io() {
         write /sys/block/mmcblk1/queue/iosched/low_latency 1
     fi
 
-    # dm devices (FBE layers)
     for dm in /sys/block/dm-*; do
         [ -d "$dm" ] && write "$dm/queue/read_ahead_kb" 128
     done
@@ -225,7 +209,7 @@ main() {
 
     case "$target" in
         "sdm660" | "sdm636")
-            log -t "$LOGTAG" -p i "Starting post_boot for platform: $target"
+            log -t "$LOGTAG" -p i "Starting post_boot (cgroup v2) for platform: $target"
 
             write /proc/irq/default_smp_affinity ff
 
@@ -237,25 +221,18 @@ main() {
             configure_bus_dcvs
             configure_storage_io
 
-            # NOTE: SchedTune removed.
-            # UCLAMP is configured via init.uclamp.rc
-            # triggered by vendor.post_boot.parsed=1
-
             write /proc/sys/kernel/sched_boost 0
 
-            # Optional CDSP bring-up only if node exists
             if [ -e /sys/kernel/boot_cdsp/boot ]; then
                 echo 1 > /sys/kernel/boot_cdsp/boot
                 log -t "$LOGTAG" -p i "boot_cdsp triggered"
             fi
 
-            # Optional NPU bring-up only if node exists
             if [ -e /sys/devices/virtual/npu/msm_npu/boot ]; then
                 echo 1 > /sys/devices/virtual/npu/msm_npu/boot
                 log -t "$LOGTAG" -p i "NPU boot triggered"
             fi
 
-            # Start CDSP RPC daemon only if CDSP exists
             if [ -e /sys/kernel/boot_cdsp/boot ] || [ -d /sys/class/remoteproc/remoteproc2 ]; then
                 start vendor.cdsprpcd
                 log -t "$LOGTAG" -p i "CDSP present, starting vendor.cdsprpcd"
