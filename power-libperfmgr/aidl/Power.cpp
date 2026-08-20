@@ -47,8 +47,8 @@ namespace impl {
 namespace pixel {
 using ::android::perfmgr::HintManager;
 
-constexpr char kPowerHalStateProp[]     = "vendor.powerhal.state";
-constexpr char kPowerHalAudioProp[]     = "vendor.powerhal.audio";
+constexpr char kPowerHalStateProp[] = "vendor.powerhal.state";
+constexpr char kPowerHalAudioProp[] = "vendor.powerhal.audio";
 constexpr char kPowerHalRenderingProp[] = "vendor.powerhal.rendering";
 
 extern bool isDeviceSpecificModeSupported(Mode type, bool* _aidl_return);
@@ -85,8 +85,7 @@ Power::Power()
     }
 
     auto status = this->getInterfaceVersion(&mServiceVersion);
-    LOG(INFO) << "PowerHAL InterfaceVersion:" << mServiceVersion
-              << " isOK: " << status.isOk();
+    LOG(INFO) << "PowerHAL InterfaceVersion:" << mServiceVersion << " isOK: " << status.isOk();
 
     mSupportInfo = SupportManager::makeSupportInfo();
 }
@@ -94,21 +93,22 @@ Power::Power()
 ndk::ScopedAStatus Power::setMode(Mode type, bool enabled) {
     LOG(DEBUG) << "Power setMode: " << toString(type) << " to: " << enabled;
     ATRACE_NAME(("M:" + toString(type) + ":" + (enabled ? "on" : "off")).c_str());
-
     if (HintManager::GetInstance()->IsAdpfSupported()) {
         PowerSessionManager<>::getInstance()->updateHintMode(toString(type), enabled);
     }
-
     if (setDeviceSpecificMode(type, enabled)) {
         return ndk::ScopedAStatus::ok();
     }
 
     switch (type) {
         case Mode::SUSTAINED_PERFORMANCE:
-            if (enabled) {
+            if (enabled && !mSustainedPerfModeOn) {
                 HintManager::GetInstance()->DoHint("SUSTAINED_PERFORMANCE");
+                mSustainedPerfModeOn = true;
+            } else if (!enabled && mSustainedPerfModeOn) {
+                HintManager::GetInstance()->EndHint("SUSTAINED_PERFORMANCE");
+                mSustainedPerfModeOn = false;
             }
-            mSustainedPerfModeOn = true;
             break;
         case Mode::LAUNCH:
             if (mSustainedPerfModeOn) {
@@ -202,6 +202,7 @@ binder_status_t Power::dump(int fd, const char **, uint32_t) {
             "SustainedPerformanceMode: %s\n",
             boolToString(HintManager::GetInstance()->IsRunning()),
             boolToString(mSustainedPerfModeOn)));
+    // Dump nodes through libperfmgr
     HintManager::GetInstance()->DumpToFd(fd);
     PowerSessionManager<>::getInstance()->dumpToFd(fd);
     if (!::android::base::WriteStringToFd(buf, fd)) {
@@ -275,6 +276,7 @@ ndk::ScopedAStatus Power::closeSessionChannel(int32_t tgid, int32_t uid) {
 }
 
 ndk::ScopedAStatus Power::getSupportInfo(SupportInfo *_aidl_return) {
+    // Copy the support object into the binder
     *_aidl_return = mSupportInfo;
     return ndk::ScopedAStatus::ok();
 }
