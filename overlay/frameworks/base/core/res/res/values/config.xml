@@ -14,13 +14,25 @@
     <bool name="config_autoBrightnessResetAmbientLuxAfterWarmUp">true</bool>
     <bool name="config_allowAutoBrightnessWhileDozing">false</bool>
 
+    <!-- Скорость изменения яркости (Ramp Rates): 
+         Fast (180) - для ручной регулировки. 
+         Slow (12) - для автоматической. Яркость будет перетекать плавно и незаметно для глаз. -->
     <integer name="config_brightness_ramp_rate_fast">180</integer>
-    <integer name="config_brightness_ramp_rate_slow">40</integer>
+    <integer name="config_brightness_ramp_rate_slow">12</integer>
+
+    <!-- Float-параметры скорости изменения nits (критично для Android 15/16/17) -->
+    <item name="config_brightnessRampRateFast" format="float" type="dimen">180.0</item>
+    <item name="config_brightnessRampRateSlow" format="float" type="dimen">12.0</item>
+
     <fraction name="config_autoBrightnessAdjustmentMaxGamma">200%</fraction>
     <integer name="config_autoBrightnessShortTermModelTimeout">300000</integer>
 
-    <integer name="config_autoBrightnessBrighteningLightDebounce">3500</integer>
-    <integer name="config_autoBrightnessDarkeningLightDebounce">7000</integer>
+    <!-- Время задержки перед изменением яркости (Debounce в мс):
+         Осветление: 1.5 сек (быстрая реакция на свет).
+         Затемнение: 6.0 сек (защита от случайных теней от пальцев/головы). -->
+    <integer name="config_autoBrightnessBrighteningLightDebounce">1500</integer>
+    <integer name="config_autoBrightnessDarkeningLightDebounce">6000</integer>
+    
     <integer name="config_autoBrightnessInitialLightSensorRate">-1</integer>
     <integer name="config_autoBrightnessLightSensorRate">250</integer>
     <integer name="config_lightSensorWarmupTime">200</integer>
@@ -35,6 +47,7 @@
         <item>450.0</item>
     </array>
 
+    <!-- Шкала Lux для автояркости (плавные логарифмические шаги) -->
     <integer-array name="config_autoBrightnessLevels">
         <item>5</item>
         <item>20</item>
@@ -47,17 +60,18 @@
         <item>7000</item>
     </integer-array>
 
+    <!-- Соответствующие значения nits для экрана (для LCD IPS NT36672) -->
     <array name="config_autoBrightnessDisplayValuesNits">
-        <item>2.0</item>
-        <item>4.0</item>
-        <item>8.0</item>
-        <item>18.0</item>
-        <item>40.0</item>
-        <item>80.0</item>
-        <item>140.0</item>
-        <item>220.0</item>
+        <item>3.5</item>   <!-- Чуть приподняли минимум для читаемости в полной темноте -->
+        <item>7.0</item>
+        <item>15.0</item>
+        <item>28.0</item>
+        <item>45.0</item>
+        <item>85.0</item>
+        <item>145.0</item>
+        <item>225.0</item>
         <item>330.0</item>
-        <item>450.0</item>
+        <item>450.0</item>  <!-- Максимум панели -->
     </array>
 
     <integer-array name="config_autoBrightnessLevelsIdle">
@@ -73,14 +87,14 @@
     </integer-array>
 
     <array name="config_autoBrightnessDisplayValuesNitsIdle">
-        <item>1.2</item>
-        <item>3.0</item>
-        <item>6.0</item>
-        <item>15.0</item>
-        <item>32.0</item>
-        <item>70.0</item>
-        <item>125.0</item>
-        <item>205.0</item>
+        <item>1.5</item>
+        <item>4.0</item>
+        <item>10.0</item>
+        <item>20.0</item>
+        <item>38.0</item>
+        <item>75.0</item>
+        <item>130.0</item>
+        <item>210.0</item>
         <item>315.0</item>
         <item>450.0</item>
     </array>
@@ -99,27 +113,40 @@
     <item name="config_screenBrightnessDozeFloat" format="float" type="dimen">0.067</item>
     <item name="config_screenBrightnessMinimumDimAmountFloat" format="float" type="dimen">0.04</item>
 
+    <!-- Пороги переключения люкс (Hysteresis Levels) -->
     <integer-array name="config_ambientThresholdLevels">
+        <item>2</item>
         <item>10</item>
         <item>50</item>
-        <item>200</item>
+        <item>100</item>
+        <item>500</item>
         <item>1000</item>
     </integer-array>
 
+    <!-- ГИСТЕРЕЗИС НА ОСВЕТЛЕНИЕ (Brightening Thresholds в тысячных долях):
+         Например, <item>1000</item> означает, что уровень света должен вырасти на 100%, 
+         чтобы экран стал ярче. Это ПОЛНОСТЬЮ убирает нервные дерганья экрана от мелких бликов. -->
     <integer-array name="config_ambientBrighteningThresholds">
-        <item>200</item>
-        <item>150</item>
-        <item>100</item>
-        <item>60</item>
-        <item>30</item>
+        <item>1000</item> <!-- 100% прироста нужно при свете < 2 lux -->
+        <item>800</item>  <!-- 80% прироста при свете < 10 lux -->
+        <item>500</item>  <!-- 50% прироста при свете < 50 lux -->
+        <item>400</item>  <!-- 40% прироста при свете < 100 lux -->
+        <item>350</item>  <!-- 35% прироста при свете < 500 lux -->
+        <item>300</item>  <!-- 30% прироста при свете < 1000 lux -->
+        <item>250</item>  <!-- 25% прироста при ярком свете > 1000 lux -->
     </integer-array>
 
+    <!-- ГИСТЕРЕЗИС НА ЗАТЕМНЕНИЕ (Darkening Thresholds):
+         Определяет, насколько процентов свет должен упасть, чтобы экран стал тусклее. 
+         Защищает от ложных затемнений при проносе пальца мимо датчика. -->
     <integer-array name="config_ambientDarkeningThresholds">
+        <item>800</item>  <!-- Требуется падение на 80% при низком свете -->
+        <item>800</item>
+        <item>500</item>
+        <item>400</item>
         <item>300</item>
-        <item>220</item>
-        <item>150</item>
-        <item>100</item>
-        <item>60</item>
+        <item>200</item>
+        <item>200</item>
     </integer-array>
 
     <bool name="config_setColorTransformAccelerated">true</bool>
