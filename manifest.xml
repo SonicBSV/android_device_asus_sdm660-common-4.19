@@ -1,5 +1,4 @@
-<manifest version="1.0" type="device" target-level="4">
-    <kernel target-level="5"/>
+<manifest version="1.0" type="device" target-level="5">
 
     <!-- AUDIO -->
     <hal format="hidl">
@@ -14,7 +13,7 @@
     <hal format="hidl">
         <name>android.hardware.audio.effect</name>
         <transport>hwbinder</transport>
-        <version>7.1</version>
+        <version>7.0</version>
         <interface>
             <name>IEffectsFactory</name>
             <instance>default</instance>
