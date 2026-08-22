@@ -46,7 +46,7 @@ caps: BLOCK_SUSPEND NET_ADMIN
 mode: 0755
 user: AID_SYSTEM
 group: AID_SYSTEM
-caps: NET_BIND_SERVICE
+caps: NET_BIND_SERVICE SYS_BOOT
 
 [vendor/bin/pd-mapper]
 mode: 0755
@@ -90,26 +90,11 @@ user: AID_SYSTEM
 group: AID_SYSTEM
 caps: NET_BIND_SERVICE BLOCK_SUSPEND NET_ADMIN
 
-# ============================================
-# Location Services
-# ============================================
-[vendor/bin/slim_daemon]
-mode: 0755
-user: AID_GPS
-group: AID_GPS
-caps: NET_BIND_SERVICE
-
 [vendor/bin/loc_launcher]
 mode: 0755
-user: AID_GPS
+user:  AID_GPS
 group: AID_GPS
 caps: SETUID SETGID
-
-[vendor/bin/xtwifi-client]
-mode: 0755
-user: AID_GPS
-group: AID_GPS
-caps: NET_BIND_SERVICE BLOCK_SUSPEND WAKE_ALARM
 
 # ============================================
 # Sensors
@@ -121,61 +106,10 @@ group: AID_SYSTEM
 caps: NET_BIND_SERVICE
 
 # ============================================
-# ADSP/DSP FastRPC
-# ============================================
-[vendor/bin/adsprpcd]
-mode: 0755
-user: AID_SYSTEM
-group: AID_SYSTEM
-caps: NET_BIND_SERVICE SYS_NICE
-
-[vendor/bin/cdsprpcd]
-mode: 0755
-user: AID_SYSTEM
-group: AID_SYSTEM
-caps: NET_BIND_SERVICE SYS_NICE
-
-# ============================================
-# RIL / Modem
-# ============================================
-[vendor/bin/netmgrd]
-mode: 0755
-user: AID_RADIO
-group: AID_RADIO
-caps: NET_ADMIN NET_RAW BLOCK_SUSPEND WAKE_ALARM
-
-[vendor/bin/port-bridge]
-mode: 0755
-user: AID_RADIO
-group: AID_RADIO
-caps: NET_BIND_SERVICE
-
-# ============================================
-# Time Services
-# ============================================
-[vendor/bin/time_daemon]
-mode: 0755
-user: AID_SYSTEM
-group: AID_SYSTEM
-caps: SYS_TIME NET_BIND_SERVICE WAKE_ALARM
-
-# ============================================
 # Directories
 # ============================================
-[vendor/firmware_mnt/image/]
+[vendor/firmware_mnt/image/*]
 mode: 0771
 user: AID_SYSTEM
 group: AID_SYSTEM
-caps: 0
-
-[persist/]
-mode: 0771
-user: AID_SYSTEM
-group: AID_SYSTEM
-caps: 0
-
-[vendor/dsp/]
-mode: 0771
-user: AID_MEDIA
-group: AID_MEDIA
 caps: 0
