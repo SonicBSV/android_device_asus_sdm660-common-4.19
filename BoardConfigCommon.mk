@@ -4,6 +4,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+PRODUCT_SOONG_NAMESPACES += device/asus/sdm660-common
+
 COMMON_PATH := device/asus/sdm660-common
 
 # Architecture
@@ -103,6 +105,7 @@ ART_BUILD_HOST_DEBUG := false
 
 # Bootloader
 TARGET_NO_BOOTLOADER := true
+TARGET_NO_RECOVERY   := false   # A-only с отдельным recovery разделом
 
 # Build
 BUILD_BROKEN_DUP_RULES := true
@@ -141,7 +144,7 @@ BOARD_BOOT_HEADER_VERSION := 1
 BOARD_KERNEL_CMDLINE := androidboot.hardware=qcom user_debug=31 msm_rtb.filter=0x37 ehci-hcd.park=3 lpm_levels.sleep_disabled=1 sched_enable_hmp=1 sched_enable_power_aware=1 service_locator.enable=1
 BOARD_KERNEL_CMDLINE += printk.devkmsg=on
 BOARD_KERNEL_CMDLINE += usbcore.autosuspend=7
-BOARD_KERNEL_CMDLINE += kpti=off
+BOARD_KERNEL_CMDLINE += cgroup_no_v1=cpu,cpuacct
 #BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
 BOARD_KERNEL_BASE := 0x00000000
@@ -150,7 +153,7 @@ BOARD_KERNEL_IMAGE_NAME := Image.gz-dtb
 KERNEL_LD := LD=ld.lld
 KERNEL_CC := CC=clang
 TARGET_KERNEL_CLANG_VERSION := r563880c
-TARGET_KERNEL_SOURCE := kernel/asus/sdm636
+TARGET_KERNEL_SOURCE := kernel/asus/sdm660
 TARGET_KERNEL_VERSION := 4.19
 TARGET_KERNEL_BUILD_HOST := beastmachine
 TARGET_KERNEL_BUILD_USER := "SonicBSV"
@@ -243,6 +246,14 @@ include device/qcom/sepolicy-legacy-um/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(COMMON_PATH)/sepolicy/vendor
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(COMMON_PATH)/sepolicy/private
 
+# ============================================================
+# Shipping API level (GRF / Vendor Freeze)
+# ============================================================
+
+# Устройство изначально поставлялось с Android 8.1 (API 27)
+# Vendor freeze зафиксирован на уровне Android 13 (API 33)
+BOARD_SHIPPING_API_LEVEL := 33
+
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += $(COMMON_PATH)
 
@@ -275,9 +286,3 @@ CONFIG_IEEE80211AC := true
 
 # Inherit the proprietary files
 include vendor/asus/sdm660-common/BoardConfigVendor.mk
-
-# QTI Perf from source
-TARGET_USES_QCOM_PERF := true
-SOONG_CONFIG_NAMESPACES += perf
-SOONG_CONFIG_perf := ioctl
-SOONG_CONFIG_perf_ioctl := false

@@ -4,24 +4,39 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+# ============================================================
 # Inherit the proprietary files
+# ============================================================
 $(call inherit-product, vendor/asus/sdm660-common/sdm660-common-vendor.mk)
 
 $(call inherit-product, $(SRC_TARGET_DIR)/product/non_ab_device.mk)
 
 TARGET_EXCLUDES_AUDIOFX := true
 
+# ============================================================
 # Default is nosdcard, S/W button enabled in resource
+# ============================================================
 PRODUCT_CHARACTERISTICS := nosdcard
 
+# ============================================================
 # Common Tree Path
+# ============================================================
 COMMON_PATH := device/asus/sdm660-common
 
+# ============================================================
+# Shipping API level (устройство поставлялось с Android 8.1)
+# ============================================================
+PRODUCT_SHIPPING_API_LEVEL := 27
+
+# ============================================================
 # AID/fs configs
+# ============================================================
 PRODUCT_PACKAGES += \
     fs_config_files
 
+# ============================================================
 # Audio
+# ============================================================
 PRODUCT_PACKAGES += \
     android.hardware.audio@7.1-impl:32 \
     android.hardware.audio.effect@7.0-impl:32 \
@@ -48,7 +63,9 @@ PRODUCT_PACKAGES += \
     libspkrprot \
     libssrec
 
+# ============================================================
 # Audio Configs
+# ============================================================
 PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/audio/audio_configs.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_configs.xml \
     $(COMMON_PATH)/configs/audio/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects.xml \
@@ -62,7 +79,9 @@ PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/audio/sound_trigger_mixer_paths.xml:$(TARGET_COPY_OUT_VENDOR)/etc/sound_trigger_mixer_paths.xml \
     $(COMMON_PATH)/configs/audio/sound_trigger_platform_info.xml:$(TARGET_COPY_OUT_VENDOR)/etc/sound_trigger_platform_info.xml
 
+# ============================================================
 # Audio Policy
+# ============================================================
 PRODUCT_COPY_FILES += \
     frameworks/av/services/audiopolicy/config/a2dp_in_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/a2dp_in_audio_policy_configuration_7_0.xml \
     frameworks/av/services/audiopolicy/config/audio_policy_volumes.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_volumes.xml \
@@ -70,15 +89,21 @@ PRODUCT_COPY_FILES += \
     frameworks/av/services/audiopolicy/config/default_volume_tables.xml:$(TARGET_COPY_OUT_VENDOR)/etc/default_volume_tables.xml \
     frameworks/av/services/audiopolicy/config/r_submix_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/r_submix_audio_policy_configuration.xml
 
+# ============================================================
 # ANT+
+# ============================================================
 PRODUCT_PACKAGES += \
     AntHalService-Soong \
     com.dsi.ant@1.0.vendor
 
+# ============================================================
 # Boot animation
+# ============================================================
 TARGET_BOOTANIMATION_HALF_RES := true
 
+# ============================================================
 # Bluetooth
+# ============================================================
 PRODUCT_PACKAGES += \
     android.hardware.bluetooth@1.1 \
     android.hardware.bluetooth.audio-impl \
@@ -88,7 +113,9 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.btconfigstore@1.0.vendor \
     vendor.qti.hardware.btconfigstore@2.0.vendor
 
+# ============================================================
 # Camera
+# ============================================================
 PRODUCT_PACKAGES += \
     camera.sdm660 \
     libgui_vendor \
@@ -107,25 +134,35 @@ PRODUCT_PACKAGES += \
     libpng.vendor:32 \
     libxml2
 
+# ============================================================
 # Configstore
+# ============================================================
 PRODUCT_PACKAGES += \
     disable_configstore
 
+# ============================================================
 # Cgroup and task_profiles
+# ============================================================
 PRODUCT_COPY_FILES += \
     device/asus/sdm660-common/configs/cgroups.json:$(TARGET_COPY_OUT_VENDOR)/etc/cgroups.json \
     device/asus/sdm660-common/configs/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
 
+# ============================================================
 # Dex/ART optimization
+# ============================================================
 PRODUCT_ART_TARGET_INCLUDE_DEBUG_BUILD := false
 PRODUCT_DEX_PREOPT_DEFAULT_COMPILER_FILTER := everything
 USE_DEX2OAT_DEBUG := false 
 
+# ============================================================
 # Dexpreopt
+# ============================================================
 PRODUCT_DEXPREOPT_SPEED_APPS += \
     SystemUI
 
+# ============================================================
 # Core Display Libraries
+# ============================================================
 PRODUCT_PACKAGES += \
     gralloc.sdm660 \
     hwcomposer.sdm660 \
@@ -171,7 +208,9 @@ PRODUCT_PROPERTY_OVERRIDES += \
     vendor.display.disable_skip_validate=1 \
     vendor.video.disable.ubwc=1
 
+# ============================================================
 # SurfaceFlinger properties
+# ============================================================
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.surface_flinger.force_hwc_copy_for_virtual_displays=true \
     ro.surface_flinger.max_frame_buffer_acquired_buffers=3 \
@@ -181,11 +220,15 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.surface_flinger.use_color_management=false \
     ro.surface_flinger.protected_contents=true
 
+# ============================================================
 # Display Device Config
+# ============================================================
 PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/displayconfig/display_id_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_id_0.xml
 
+# ============================================================
 # DRM
+# ============================================================
 PRODUCT_PACKAGES += \
     android.hardware.drm@1.4.vendor \
     android.hardware.drm-service.clearkey \
@@ -193,26 +236,34 @@ PRODUCT_PACKAGES += \
     libhidlmemory.vendor:64 \
     libcrypto
 
+# ============================================================
 # Fingerprint
+# ============================================================
 PRODUCT_PACKAGES += \
     android.hardware.biometrics.fingerprint-service.asus
     
 PRODUCT_COPY_FILES += \
     prebuilts/vndk/v32/arm64/arch-arm64-armv8-a/shared/vndk-sp/libhidlbase.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libhidlbase-v32.so    
 
+# ============================================================
 # Fwk detect
+# ============================================================
 PRODUCT_PACKAGES += \
     libqti_vndfwk_detect \
     libqti_vndfwk_detect.vendor \
     libvndfwk_detect_jni.qti \
     libvndfwk_detect_jni.qti.vendor
 
+# ============================================================
 # Gatekeeper
+# ============================================================
 PRODUCT_PACKAGES += \
     android.hardware.gatekeeper@1.0.vendor \
     libion.vendor
 
+# ============================================================
 # Health
+# ============================================================
 PRODUCT_PACKAGES += \
     android.hardware.health-service.qti \
     android.hardware.health-service.qti_recovery
@@ -220,11 +271,15 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.health@2.1.vendor    
 
+# ============================================================
 # GMS Permissions
+# ============================================================
 PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/privapp-permission/privapp-permissions-gms.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp.permissions-gms.xml
 
+# ============================================================
 # GPS
+# ============================================================
 $(call inherit-product, $(COMMON_PATH)/gps/gps_vendor_product.mk)
 
 PRODUCT_PACKAGES += \
@@ -243,7 +298,9 @@ PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/gps/sap.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sap.conf \
     $(COMMON_PATH)/configs/gps/xtwifi.conf:$(TARGET_COPY_OUT_VENDOR)/etc/xtwifi.conf
 
+# ============================================================
 # HIDL
+# ============================================================
 PRODUCT_PACKAGES += \
     android.hidl.base@1.0 \
     libhidltransport \
@@ -251,32 +308,46 @@ PRODUCT_PACKAGES += \
     libhwbinder \
     libhwbinder.vendor
 
+# ============================================================
 # Input
+# ============================================================
 PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/keylayout/gpio-keys.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/gpio-keys.kl
 
+# ============================================================
 # IPACM
+# ============================================================
 PRODUCT_PACKAGES += \
     ipacm \
     IPACM_cfg.xml
 
+# ============================================================
 # IPC router config
+# ============================================================
 PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/sec_config:$(TARGET_COPY_OUT_VENDOR)/etc/sec_config
 
+# ============================================================
 # Keymaster
+# ============================================================
 PRODUCT_PACKAGES += \
     android.hardware.keymaster@3.0.vendor
 
+# ============================================================
 # Lights
+# ============================================================
 PRODUCT_PACKAGES += \
     android.hardware.light-service.asus_sdm660
 
+# ============================================================
 # Lineage Health
+# ============================================================
 PRODUCT_PACKAGES += \
     vendor.lineage.health-service.default
 
+# ============================================================
 # Media
+# ============================================================
 PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/media/media_profiles.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/media_profiles.xml \
     $(COMMON_PATH)/configs/media/media_profiles.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_vendor.xml \
@@ -284,12 +355,16 @@ PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/media/media_codecs_performance.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_performance.xml \
     $(COMMON_PATH)/configs/media/media_profiles_V1_0.xml:$(TARGET_COPY_OUT_ODM)/etc/media_profiles_V1_0.xml # This is media/media_profiles.xml from qcom/common
 
+# ============================================================
 # Network
+# ============================================================
 PRODUCT_PACKAGES += \
     android.system.net.netd@1.1.vendor \
     libnetutils.vendor
 
+# ============================================================
 # NFC
+# ============================================================
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.nfc.hce.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/sku_NFC/android.hardware.nfc.hce.xml \
     frameworks/native/data/etc/android.hardware.nfc.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/sku_NFC/android.hardware.nfc.xml \
@@ -305,15 +380,21 @@ PRODUCT_PACKAGES += \
     com.android.nfc_extras \
     Tag
 
+# ============================================================
 # OEM Unlock reporting
+# ============================================================
 PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
     ro.oem_unlock_supported=1
 
+# ============================================================
 # Neuralnetworks
+# ============================================================
 PRODUCT_PACKAGES += \
     android.hardware.neuralnetworks@1.3.vendor
 
+# ============================================================
 # OMX
+# ============================================================
 PRODUCT_PACKAGES += \
     libc2dcolorconvert \
     libmm-omxcore \
@@ -328,7 +409,9 @@ PRODUCT_PACKAGES += \
     libstagefrighthw \
     libstagefright_softomx_plugin.vendor
 
+# ============================================================
 # Overlays
+# ============================================================
 DEVICE_PACKAGE_OVERLAYS += \
     $(COMMON_PATH)/overlay \
     $(COMMON_PATH)/overlay-lineage \
@@ -336,7 +419,9 @@ DEVICE_PACKAGE_OVERLAYS += \
 
 PRODUCT_ENFORCE_RRO_TARGETS := *
 
+# ============================================================
 # Permissions
+# ============================================================
 PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/privapp-permission/privapp-permissions-qti.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-qti.xml \
     $(COMMON_PATH)/configs/privapp-permission/privapp-permissions-qti-system-ext.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-qti-system-ext.xml
@@ -382,7 +467,9 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.software.vulkan.deqp.level-2021-03-01.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.vulkan.deqp.level.xml \
     frameworks/native/data/etc/handheld_core_hardware.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/handheld_core_hardware.xml
 
-# Power
+# ============================================================
+# Power - perf
+# ============================================================
 PRODUCT_PACKAGES += \
     android.hardware.power@1.0 \
     android.hardware.power@1.0.vendor \
@@ -393,9 +480,11 @@ PRODUCT_PACKAGES += \
     android.hardware.power@1.3 \
     android.hardware.power@1.3.vendor \
     android.hardware.power-service-qti \
-    android.hardware.power.stats@1.0-service.mock
+    android.hardware.power.stats@1.0-service.mock \
+    vendor.qti.hardware.perf@2.0.vendor \
+    vendor.qti.hardware.perf@2.1.vendor \
+    vendor.qti.hardware.perf@2.2.vendor
 
-# Perf
 PRODUCT_PACKAGES += \
    libtflite \
    libtextclassifier_hash
@@ -404,20 +493,28 @@ PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/perf/perf-profile0.conf:$(TARGET_COPY_OUT_VENDOR)/etc/perf/perf-profile0.conf \
     $(COMMON_PATH)/configs/powerhint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.xml    
 
+# ============================================================
 # Public Libraries
+# ============================================================
 PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/public.libraries.txt:$(TARGET_COPY_OUT_VENDOR)/etc/public.libraries.txt
 
+# ============================================================
 # Remove unwanted packages
+# ============================================================
 PRODUCT_PACKAGES += \
     RemovePackages
 
+# ============================================================
 # QCOM
+# ============================================================
 PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/privapp-permissions-qti.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-qti.xml \
     $(COMMON_PATH)/configs/qti_whitelist.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/sysconfig/qti_whitelist.xml
 
+# ============================================================
 # QMI
+# ============================================================
 PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/qmi/qmi_fw.conf:$(TARGET_COPY_OUT_VENDOR)/etc/qmi_fw.conf
 
@@ -429,11 +526,15 @@ PRODUCT_PACKAGES += \
     libvndfwk_detect_jni.qti \
     libvndfwk_detect_jni.qti.vendor
 
+# ============================================================
 # QNS
+# ============================================================
 PRODUCT_PACKAGES += \
     libstdc++.vendor
 
+# ============================================================
 # RIL
+# ============================================================
 PRODUCT_PACKAGES += \
     libprotobuf-cpp-full \
     android.hardware.radio@1.5 \
@@ -451,11 +552,15 @@ PRODUCT_PACKAGES += \
     libsqlite.vendor:64 \
     libsysutils.vendor
 
+# ============================================================
 # Recovery
+# ============================================================
 PRODUCT_PACKAGES += \
     librecovery_updater_asus
 
+# ============================================================
 # Ramdisk
+# ============================================================
 PRODUCT_PACKAGES += \
     init.class_main.sh \
     init.qcom.post_boot.sh \
@@ -476,16 +581,22 @@ PRODUCT_PACKAGES += \
     init.zram.rc \
     ueventd.qcom.rc
 
+# ============================================================
 # Screen density
+# ============================================================
 PRODUCT_AAPT_CONFIG := normal
 PRODUCT_AAPT_PREF_CONFIG ?= xhdpi
 
+# ============================================================
 # Seccomp
+# ============================================================
 PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/seccomp/mediacodec-seccomp.policy:$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/mediacodec.policy \
     $(COMMON_PATH)/configs/seccomp/mediaextractor-seccomp.policy:$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/mediaextractor.policy
 
+# ============================================================
 # Sensors
+# ============================================================
 PRODUCT_PACKAGES += \
     android.frameworks.sensorservice@1.0.vendor \
     android.hardware.sensors@1.0-impl \
@@ -495,14 +606,18 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/sensors/hals.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/hals.conf
 
+# ============================================================
 # Soong namespaces
+# ============================================================
 QCOM_SOONG_NAMESPACE := \
     $(COMMON_PATH)/qcom-caf
 
 PRODUCT_SOONG_NAMESPACES += \
     vendor/qcom/opensource/display
 
+# ============================================================
 # Telephony
+# ============================================================
 PRODUCT_PACKAGES += \
     extphonelib \
     extphonelib-product \
@@ -521,19 +636,27 @@ PRODUCT_PACKAGES += \
 PRODUCT_BOOT_JARS += \
     telephony-ext
 
+# ============================================================
 # Thermal
+# ============================================================
 PRODUCT_PACKAGES += \
     android.hardware.thermal@2.0-service.asus_sdm660.qti
 
+# ============================================================
 # Trust HAL
+# ============================================================
 PRODUCT_PACKAGES += \
     vendor.lineage.trust@1.0-service
-
+    
+# ============================================================
 # Touch
+# ============================================================
 PRODUCT_PACKAGES += \
     vendor.lineage.touch@1.0-service.asus_sdm660
 
+# ============================================================
 # USB
+# ============================================================
 PRODUCT_PACKAGES += \
     usb_compositions.conf \
     android.hardware.usb@1.0-service.basic \
@@ -545,16 +668,22 @@ PRODUCT_VENDOR_PROPERTIES += \
 PRODUCT_SOONG_NAMESPACES += \
     vendor/qcom/opensource/usb/etc
 
+# ============================================================
 # Vibrator
+# ============================================================
 $(call inherit-product, vendor/qcom/opensource/vibrator/vibrator-vendor-product.mk)
 
+# ============================================================
 # FIXME: master: compat for libprotobuf
 # See https://android-review.googlesource.com/c/platform/prebuilts/vndk/v28/+/1109518
+# ============================================================
 PRODUCT_PACKAGES += \
     libprotobuf-cpp-full-vendorcompat \
     libprotobuf-cpp-lite-vendorcompat
 
+# ============================================================
 # Wifi
+# ============================================================
 PRODUCT_PACKAGES += \
     android.hardware.wifi.hostapd@1.3.vendor \
     android.hardware.wifi@1.0-service \
@@ -573,49 +702,15 @@ PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/wifi/wpa_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant_overlay.conf \
     $(COMMON_PATH)/configs/wifi/WCNSS_qcom_cfg.ini:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/WCNSS_qcom_cfg.ini
 
-# QTI Perf - build from source
-TARGET_PERF_DIR := sdm660
-
+# ============================================================
+# WiFi Display
+# ============================================================
 PRODUCT_PACKAGES += \
-    vendor.qti.hardware.perf@2.2-service \
-    libqti-perfd \
-    libqti-perfd-client \
-    libqti-util \
-    libperfconfig \
-    libperfgluelayer \
-    libperfioctl
+    android.media.audio.common.types-V2-cpp
 
-# Include perf configs
--include vendor/qcom/proprietary/android-perf/profiles.mk
-
-# QTI PerfService (Binder service for Framework)
-PRODUCT_PACKAGES += \
-    perfservice
-
-# QTI PerfService (Binder service for Framework)
-PRODUCT_PACKAGES += \
-    perfservice \
-    libqti-perfd-client_system
-
-# QPerformance Java library
-PRODUCT_PACKAGES += \
-    QPerformance \
-    com.qualcomm.qti.Performance.xml
-
-# Boot JAR
-PRODUCT_BOOT_JARS += \
-    QPerformance
-
-# UxPerformance Java library
-PRODUCT_PACKAGES += \
-    UxPerformance \
-    com.qualcomm.qti.UxPerformance.xml
-
-# Activity Trigger
-PRODUCT_PACKAGES += \
-    libqti-at
-
+# ============================================================
 # QTI Performance
+# ============================================================
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.vendor.extension_library=libqti-perfd-client.so \
     ro.vendor.perf-hal.ver=2.2 \
