@@ -124,7 +124,6 @@ vidc.enc.target_support_bframe=1
 vendor.vidc.enc.disable_bframes=0
 vendor.vidc.dec.enable.downscalar=1
 vendor.vidc.enc.disable.pq=true
-vendor.video.disable.ubwc=0
 
 # ═══════════════════════════════════════════════════════════════
 # Network / Data HAL
@@ -181,9 +180,20 @@ ro.soc.model=SDM660
 # ═══════════════════════════════════════════════════════════════
 vendor.usb.diag.func.name=diag
 vendor.usb.use_ffs_mtp=1
+sys.usb.mtp.batchcancel=1
 vendor.usb.use_gadget_hal=1
 
 # ═══════════════════════════════════════════════════════════════
 # Shutdown
 # ═══════════════════════════════════════════════════════════════
 sys.vendor.shutdown.waittime=500
+
+# ═══════════════════════════════════════════════════════════════
+# Incremental FS
+# ═══════════════════════════════════════════════════════════════
+ro.incremental.enable=1
+
+# ═══════════════════════════════════════════════════════════════
+# Crypto
+# ═══════════════════════════════════════════════════════════════
+ro.crypto.volume.filenames_mode=aes-256-cts
