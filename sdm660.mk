@@ -458,22 +458,21 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     init.class_main.sh \
     init.qcom.post_boot.sh \
-    init.qti.dcvs.sh \
     init.qcom.sensors.sh \
     init.qcom.sh \
+    init.qcom.usb.sh \
     init.zram.sh \
-    init.zram_vm.sh \
-    init.qcom.usb.sh
+    init.zram_vm.sh
 
 PRODUCT_PACKAGES += \
     fstab.qcom \
-    init.zram.rc \
-    init.qcom.asus.rc \
+    init.asus.sdm660-common.rc \
     init.qcom.rc \
     init.qcom.usb.rc \
-    init.sysfs_permissions.rc \
     init.recovery.qcom.rc \
     init.target.rc \
+    init.uclamp.rc \
+    init.zram.rc \
     ueventd.qcom.rc
 
 # Screen density

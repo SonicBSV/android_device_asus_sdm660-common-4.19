@@ -1,71 +1,197 @@
 # Copyright (c) 2009-2012, 2014-2021, The Linux Foundation. All rights reserved.
+#
+# ASUS X00TD / X01BD — init.qcom.rc (CGROUP V2 & UCLAMP)
 
 import /vendor/etc/init/hw/init.qcom.usb.rc
 import /vendor/etc/init/hw/init.target.rc
-import /vendor/etc/init/hw/init.qcom.asus.rc
-import /vendor/etc/init/hw/init.device.rc
+import /vendor/etc/init/hw/init.asus.sdm660-common.rc
+import /vendor/etc/init/hw/init.asus.X00TD.rc
+import /vendor/etc/init/hw/init.asus.X01BD.rc
 import /vendor/etc/init/hw/init.zram.rc
+import /vendor/etc/init/hw/init.uclamp.rc
 
+
+# ─────────────────────────────────────────────────────────────
+# early-init
+# ─────────────────────────────────────────────────────────────
 on early-init
+    # Создаем базовые папки для v1
+    mkdir /dev/cpuset 0750 system system
+    mkdir /dev/cpuctl 0755 system system
+
     chown system graphics /sys/class/drm/card0/device/power/control
     chown root system /dev/kmsg
     chmod 0620 /dev/kmsg
 
+# ─────────────────────────────────────────────────────────────
+# init
+# ─────────────────────────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────
+# init
+# ─────────────────────────────────────────────────────────────
 on init
-    # Memory cgroup
-    mkdir /sys/fs/cgroup/memory/bg 0750 root system
-    write /sys/fs/cgroup/memory/bg/memory.move_charge_at_immigrate 1
-    chown root system /sys/fs/cgroup/memory/bg/tasks
+    # 1. Создаем подгруппы cpuset (cgroup v1)
+    mkdir /dev/cpuset/foreground        0750 system system
+    mkdir /dev/cpuset/background        0750 system system
+    mkdir /dev/cpuset/system-background 0750 system system
+    mkdir /dev/cpuset/top-app           0750 system system
+    mkdir /dev/cpuset/restricted        0750 system system
+
+    chmod 0664 /dev/cpuset/tasks
+    chmod 0664 /dev/cpuset/foreground/tasks
+    chmod 0664 /dev/cpuset/background/tasks
+    chmod 0664 /dev/cpuset/system-background/tasks
+    chmod 0664 /dev/cpuset/top-app/tasks
+    chmod 0664 /dev/cpuset/restricted/tasks
+
+    chmod 0664 /dev/cpuset/cgroup.procs
+    chmod 0664 /dev/cpuset/foreground/cgroup.procs
+    chmod 0664 /dev/cpuset/background/cgroup.procs
+    chmod 0664 /dev/cpuset/system-background/cgroup.procs
+    chmod 0664 /dev/cpuset/top-app/cgroup.procs
+    chmod 0664 /dev/cpuset/restricted/cgroup.procs
+
+    # 2. Активируем CPU контроллер в корне cgroup v2
+    write /sys/fs/cgroup/cgroup.subtree_control "+cpu"
+
+    # 3. Создаем подгруппы планировщика напрямую в cgroup v2
+    mkdir /sys/fs/cgroup/top-app           0755 system system
+    mkdir /sys/fs/cgroup/foreground        0755 system system
+    mkdir /sys/fs/cgroup/background        0755 system system
+    mkdir /sys/fs/cgroup/system-background 0755 system system
+    mkdir /sys/fs/cgroup/rt                0755 system system
+
+    # 4. Выдаем права пользователю system на управление UCLAMP
+    chown system system /sys/fs/cgroup/cgroup.procs
+    chown system system /sys/fs/cgroup/top-app/cgroup.procs
+    chown system system /sys/fs/cgroup/foreground/cgroup.procs
+    chown system system /sys/fs/cgroup/background/cgroup.procs
+    chown system system /sys/fs/cgroup/system-background/cgroup.procs
+    chown system system /sys/fs/cgroup/rt/cgroup.procs
+
+    chmod 0664 /sys/fs/cgroup/cgroup.procs
+    chmod 0664 /sys/fs/cgroup/top-app/cgroup.procs
+    chmod 0664 /sys/fs/cgroup/foreground/cgroup.procs
+    chmod 0664 /sys/fs/cgroup/background/cgroup.procs
+    chmod 0664 /sys/fs/cgroup/system-background/cgroup.procs
+    chmod 0664 /sys/fs/cgroup/rt/cgroup.procs
+
+    chown system system /sys/fs/cgroup/top-app/cpu.uclamp.min
+    chown system system /sys/fs/cgroup/top-app/cpu.uclamp.max
+    chown system system /sys/fs/cgroup/top-app/cpu.uclamp.latency_sensitive
+    chown system system /sys/fs/cgroup/foreground/cpu.uclamp.min
+    chown system system /sys/fs/cgroup/foreground/cpu.uclamp.max
+    chown system system /sys/fs/cgroup/foreground/cpu.uclamp.latency_sensitive
+    chown system system /sys/fs/cgroup/background/cpu.uclamp.min
+    chown system system /sys/fs/cgroup/background/cpu.uclamp.max
+    chown system system /sys/fs/cgroup/background/cpu.uclamp.latency_sensitive
+    chown system system /sys/fs/cgroup/system-background/cpu.uclamp.min
+    chown system system /sys/fs/cgroup/system-background/cpu.uclamp.max
+    chown system system /sys/fs/cgroup/system-background/cpu.uclamp.latency_sensitive
+    chown system system /sys/fs/cgroup/rt/cpu.uclamp.min
+    chown system system /sys/fs/cgroup/rt/cpu.uclamp.max
+    chown system system /sys/fs/cgroup/rt/cpu.uclamp.latency_sensitive
+
+    chmod 0664 /sys/fs/cgroup/top-app/cpu.uclamp.min
+    chmod 0664 /sys/fs/cgroup/top-app/cpu.uclamp.max
+    chmod 0664 /sys/fs/cgroup/top-app/cpu.uclamp.latency_sensitive
+    chmod 0664 /sys/fs/cgroup/foreground/cpu.uclamp.min
+    chmod 0664 /sys/fs/cgroup/foreground/cpu.uclamp.max
+    chmod 0664 /sys/fs/cgroup/foreground/cpu.uclamp.latency_sensitive
+    chmod 0664 /sys/fs/cgroup/background/cpu.uclamp.min
+    chmod 0664 /sys/fs/cgroup/background/cpu.uclamp.max
+    chmod 0664 /sys/fs/cgroup/background/cpu.uclamp.latency_sensitive
+    chmod 0664 /sys/fs/cgroup/system-background/cpu.uclamp.min
+    chmod 0664 /sys/fs/cgroup/system-background/cpu.uclamp.max
+    chmod 0664 /sys/fs/cgroup/system-background/cpu.uclamp.latency_sensitive
+    chmod 0664 /sys/fs/cgroup/rt/cpu.uclamp.min
+    chmod 0664 /sys/fs/cgroup/rt/cpu.uclamp.max
+    chmod 0664 /sys/fs/cgroup/rt/cpu.uclamp.latency_sensitive
+
+    # 5. Делаем симлинки для совместимости со старыми HAL-модулями
+    symlink /sys/fs/cgroup/top-app /dev/cpuctl/top-app
+    symlink /sys/fs/cgroup/foreground /dev/cpuctl/foreground
+    symlink /sys/fs/cgroup/background /dev/cpuctl/background
+    symlink /sys/fs/cgroup/system-background /dev/cpuctl/system-background
+    symlink /sys/fs/cgroup/rt /dev/cpuctl/rt
+    symlink /sys/fs/cgroup/cgroup.procs /dev/cpuctl/tasks
+
+    # WPSS
     write /sys/kernel/icnss/wpss_boot 1
-    chmod 0660 /sys/fs/cgroup/memory/bg/tasks
+    write /sys/power/mem_sleep deep
 
-    # Suspend to RAM
-    write /sys/power/mem_sleep "deep"
-
-    # CPU accounting cgroup
-    mount cgroup none /acct cpuacct
-
+# ─────────────────────────────────────────────────────────────
+# post-fs
+# ─────────────────────────────────────────────────────────────
 on post-fs
     write /sys/class/graphics/fb0/idle_time 100
 
+
+# ─────────────────────────────────────────────────────────────
+# early-boot
+# ─────────────────────────────────────────────────────────────
 on early-boot
     setrlimit 8 67108864 67108864
-    write /sys/kernel/boot_adsp/boot 1
+
+    # ADSP boot is handled in init.target.rc
     write /sys/kernel/boot_cdsp/boot 1
     write /sys/devices/virtual/npu/msm_npu/boot 1
+
     setprop ro.sf.lcd_density ${persist.panel.density}
     setprop ro.alarm_boot false
 
-    chown system graphics /sys/class/backlight/panel0-backlight/brightness
-    chown system graphics /sys/class/backlight/panel0-backlight/max_brightness
+    chown system graphics /sys/class/backlight/backlight/brightness
+    chown system graphics /sys/class/backlight/backlight/max_brightness
 
+
+# ─────────────────────────────────────────────────────────────
+# boot
+# ─────────────────────────────────────────────────────────────
 on boot
     chmod 0444 /sys/devices/soc0/serial_number
 
+    # Initial cpusets for v2 (final values set in post_boot.sh)
+    write /sys/fs/cgroup/background/cpuset.mems 0
+    write /sys/fs/cgroup/system-background/cpuset.mems 0
+    write /sys/fs/cgroup/restricted/cpuset.mems 0
+    write /sys/fs/cgroup/foreground/cpuset.mems 0
+    write /sys/fs/cgroup/top-app/cpuset.mems 0
+
+    write /sys/fs/cgroup/background/cpuset.cpus 0-3
+    write /sys/fs/cgroup/system-background/cpuset.cpus 0-3
+    write /sys/fs/cgroup/restricted/cpuset.cpus 0-3
+    write /sys/fs/cgroup/foreground/cpuset.cpus 0-7
+    write /sys/fs/cgroup/top-app/cpuset.cpus 0-7
+
+    setprop vendor.post_boot.parsed 0
+
     # Bluetooth
     chown bluetooth bluetooth /sys/module/bluetooth_power/parameters/power
-    chown bluetooth net_bt /sys/class/rfkill/rfkill0/type
-    chown bluetooth net_bt /sys/class/rfkill/rfkill0/state
+    chown bluetooth net_bt    /sys/class/rfkill/rfkill0/type
+    chown bluetooth net_bt    /sys/class/rfkill/rfkill0/state
     chown bluetooth bluetooth /proc/bluetooth/sleep/proto
     chown bluetooth bluetooth /sys/module/hci_uart/parameters/ath_lpm
     chown bluetooth bluetooth /sys/module/hci_uart/parameters/ath_btwrite
-    chown system system /sys/module/sco/parameters/disable_esco
+    chown system    system    /sys/module/sco/parameters/disable_esco
     chown bluetooth bluetooth /sys/module/hci_smd/parameters/hcismd_set
-    chown system system /sys/module/radio_iris_transport/parameters/fmsmd_set
+    chown system    system    /sys/module/radio_iris_transport/parameters/fmsmd_set
+
     chmod 0660 /sys/module/bluetooth_power/parameters/power
     chmod 0660 /sys/module/hci_smd/parameters/hcismd_set
     chmod 0660 /sys/module/radio_iris_transport/parameters/fmsmd_set
     chmod 0660 /sys/class/rfkill/rfkill0/state
     chmod 0660 /proc/bluetooth/sleep/proto
+
     chown bluetooth net_bt /dev/ttyHS0
+    chmod 0660 /dev/ttyHS0
     chmod 0660 /sys/module/hci_uart/parameters/ath_lpm
     chmod 0660 /sys/module/hci_uart/parameters/ath_btwrite
-    chmod 0660 /dev/ttyHS0
+
     chown bluetooth bluetooth /sys/devices/platform/msm_serial_hs.0/clock
     chmod 0660 /sys/devices/platform/msm_serial_hs.0/clock
 
-    chmod 0777 /dev/ttyHS2
-    chown system system /dev/ttyHS2
+    chmod 0660 /dev/ttyHS2
+    chown bluetooth bluetooth /dev/ttyHS2
 
     chown bluetooth net_bt /sys/class/rfkill/rfkill0/device/extldo
     chmod 0660 /sys/class/rfkill/rfkill0/device/extldo
@@ -73,61 +199,69 @@ on boot
     # Audio
     chown media audio /sys/kernel/snd_card/card_state
 
-    # This location is used by QCRIL to host UNIX domain
-    # socket files used for internal IPC within QCRIL
-    # modules
+    # Radio QMUX socket
     mkdir /dev/socket/qmux_radio 0770 radio radio
     chmod 2770 /dev/socket/qmux_radio
 
-    # Persist and storage
+    # Persist directories
     mkdir /persist/drm 0770 system system
     mkdir /persist/bluetooth 0770 bluetooth bluetooth
     mkdir /persist/misc 0770 system system
     mkdir /persist/alarm 0770 system system
-    mkdir /mnt/vendor/persist/alarm 0777 system system
-    chmod 0666 /mnt/vendor/persist/alarm/data
-    mkdir /mnt/vendor/persist/time 0770 system system
-    mkdir /mnt/vendor/persist/secnvm 0770 system system
-    mkdir /mnt/vendor/persist/iar_db 0770 system system
-    mkdir /mnt/vendor/spunvm 0770 system system
+    mkdir /persist/display 0770 system graphics
 
+    mkdir /mnt/vendor/persist/alarm     0777 system system
+    chmod 0666 /mnt/vendor/persist/alarm/data
+    mkdir /mnt/vendor/persist/drm       0770 system system
+    mkdir /mnt/vendor/persist/bluetooth 0770 bluetooth bluetooth
+    mkdir /mnt/vendor/persist/misc      0770 system system
+    mkdir /mnt/vendor/persist/time      0770 system system
+    mkdir /mnt/vendor/persist/secnvm    0770 system system
+    mkdir /mnt/vendor/persist/iar_db    0770 system system
+    mkdir /mnt/vendor/spunvm            0770 system system
+
+    # Network
     setprop wifi.interface wlan0
     setprop ro.telephony.call_ring.multiple false
-
     chmod 0755 /system/bin/ip
     chmod 0444 /sys/devices/platform/msm_hsusb/gadget/usb_state
-
     setprop net.tcp.2g_init_rwnd 10
     write /proc/sys/net/netfilter/nf_conntrack_tcp_be_liberal 1
 
     chown system system /sys/module/ccid_bridge/parameters/bulk_msg_timeout
 
-    chown root system /sys/kernel/dload/emmc_dload
-    chmod 0660 /sys/kernel/dload/emmc_dload
-    chown root system /dev/block/bootdevice/by-name/ramdump
-    chmod 0660 /dev/block/bootdevice/by-name/ramdump
-    chown root system /sys/kernel/dload/dload_mode
-    chmod 0660 /sys/kernel/dload/dload_mode
-
-    mkdir /persist/display 0770 system graphics
-    mkdir /mnt/vendor/persist/display 0770 system graphics
-    mkdir /mnt/vendor/persist/vpp 0770 media media
+    # Display / media persist
+    mkdir /mnt/vendor/persist/display    0770 system graphics
+    mkdir /mnt/vendor/persist/vpp        0770 media media
     mkdir /mnt/vendor/persist/hvdcp_opti 0770 root system
 
+    # Camera / WiFi / USB
+    setprop persist.camera.gyro.disable 0
+    chown wifi wifi /sys/module/wlan/parameters/fwpath
+    setprop vendor.usb.rndis.func.name rndis_bam
+    setprop vendor.usb.rmnet.func.name rmnet_bam
+    setprop vendor.usb.rmnet.inst.name rmnet
+    setprop vendor.usb.dpl.inst.name dpl
+    setprop vendor.usb.qdss.inst.name qdss
+
+
+# ─────────────────────────────────────────────────────────────
+# post-fs-data
+# ─────────────────────────────────────────────────────────────
 on post-fs-data
-    mkdir /data/vendor/misc 01771 system system
-    mkdir /data/vendor/ssrdump 0770 root system
-    mkdir /data/vendor/display 0770 system graphics
-    mkdir /data/vendor/lm 0700 root root
-    mkdir /data/vendor/media 0770 mediacodec media
-    mkdir /data/vendor/tzstorage 0770 system system
-    mkdir /data/vendor/qtee 0770 system system
-    mkdir /data/vendor/camera 0770 camera camera
-    mkdir /data/vendor/tombstones 0771 system system
-    mkdir /data/vendor/tombstones/rfs 0771 system system
-    mkdir /data/vendor/ramdump 0771 root system
-    mkdir /data/vendor/bluetooth 0770 bluetooth bluetooth
-    mkdir /data/vendor/ramdump/bluetooth 0770 bluetooth bluetooth
+    mkdir /data/vendor/misc            01771 system system
+    mkdir /data/vendor/ssrdump         0770 root system
+    mkdir /data/vendor/display         0770 system graphics
+    mkdir /data/vendor/lm              0700 root root
+    mkdir /data/vendor/media           0770 mediacodec media
+    mkdir /data/vendor/tzstorage       0770 system system
+    mkdir /data/vendor/qtee            0770 system system
+    mkdir /data/vendor/camera          0770 camera camera
+    mkdir /data/vendor/tombstones      0771 system system
+    mkdir /data/vendor/tombstones/rfs  0771 system system
+    mkdir /data/vendor/bluetooth       0770 bluetooth bluetooth
+    mkdir /data/vendor/vpp             0770 media media
+    mkdir /data/vendor/tui             0700 system drmrpc
 
     # Vibrator
     chown system system /sys/class/leds/vibrator/activate
@@ -139,64 +273,60 @@ on post-fs-data
     chmod 0660 /sys/class/leds/vibrator/state
     chmod 0660 /sys/class/leds/vibrator/vmax_mv
 
-    # Wifi
-    mkdir /data/vendor/wifi 0770 wifi wifi
-    mkdir /data/vendor/wifi/sockets 0770 wifi wifi
-    mkdir /data/vendor/wifi/hostapd 0770 wifi wifi
-    mkdir /data/vendor/wifi/hostapd/ctrl 0770 wifi wifi
+    # WiFi directories
+    mkdir /data/vendor/wifi                0770 wifi wifi
+    mkdir /data/vendor/wifi/sockets        0770 wifi wifi
+    mkdir /data/vendor/wifi/hostapd        0770 wifi wifi
+    mkdir /data/vendor/wifi/hostapd/ctrl   0770 wifi wifi
     mkdir /data/vendor/wifi/wpa_supplicant 0770 wifi wifi
-    mkdir /data/vendor/wifi/wpa 0770 wifi wifi
-    mkdir /data/vendor/wifi/wpa/sockets 0770 wifi wifi
-
-    mkdir /data/vendor/connectivity 0771 radio radio
+    mkdir /data/vendor/wifi/wpa            0770 wifi wifi
+    mkdir /data/vendor/wifi/wpa/sockets    0770 wifi wifi
+    mkdir /data/vendor/connectivity        0771 radio radio
     chown radio radio /data/vendor/connectivity
 
-    mkdir /data/vendor/audio 0770 audio audio
-    mkdir /data/vendor/audio/acdbdata 0770 media audio
-    mkdir /data/vendor/audio/acdbdata/delta 0770 media audio
+    # Audio
+    mkdir /data/vendor/audio                 0770 audio audio
+    mkdir /data/vendor/audio/acdbdata        0770 media audio
+    mkdir /data/vendor/audio/acdbdata/delta  0770 media audio
 
-    mkdir /data/vendor/radio 0770 system radio
+    # Radio
+    mkdir /data/vendor/radio         0770 system radio
     rm /data/vendor/radio/shmbus
-    mkdir /data/vendor/modem_config 0570 radio root
+    mkdir /data/vendor/modem_config  0570 radio root
 
+    # Persist chown
     chown root system /persist
     chmod 0771 /persist
     chown system system /persist/WCNSS_qcom_wlan_nv.bin
 
+    # SD card polling
     chmod 0664 /sys/devices/platform/msm_sdcc.1/polling
     chmod 0664 /sys/devices/platform/msm_sdcc.2/polling
     chown system system /sys/devices/platform/msm_sdcc.1/polling
     chown system system /sys/devices/platform/msm_sdcc.2/polling
 
-    mkdir /data/vendor/location 0770 gps gps
-    mkdir /data/vendor/location/mq 0770 gps gps
+    # GPS / Location
+    mkdir /data/vendor/location        0770 gps gps
+    mkdir /data/vendor/location/mq     0770 gps gps
     mkdir /data/vendor/location/xtwifi 0770 gps gps
-    mkdir /dev/socket/location 0770 gps gps
-    mkdir /dev/socket/location/mq 0770 gps gps
-    mkdir /dev/socket/location/xtra 0770 gps gps
-    mkdir /dev/socket/location/ehub 0770 gps gps
-    mkdir /dev/socket/location/dgnss 0770 gps gps
+    mkdir /dev/socket/location         0770 gps gps
+    mkdir /dev/socket/location/mq      0770 gps gps
+    mkdir /dev/socket/location/xtra    0770 gps gps
+    mkdir /dev/socket/location/ehub    0770 gps gps
+    mkdir /dev/socket/location/dgnss   0770 gps gps
 
-    #Create directories for wifihal services
+    # WiFi HAL socket
     mkdir /dev/socket/wifihal 0770 wifi wifi
     chmod 2770 /dev/socket/wifihal
 
-    # Create /data/time folder for time-services
-    mkdir /data/vendor/time 0700 system system
-
-    setprop vold.post_fs_data_done 1
-
-    mkdir /data/vendor/fm 0770 system system
+    # Time / Secure / FM
+    mkdir /data/vendor/time           0700 system system
+    mkdir /data/vendor/secure_element 0777 system system
+    mkdir /data/vendor/nfc            0770 nfc nfc
+    mkdir /data/vendor/fm             0770 system system
     chmod 0770 /data/vendor/fm
 
-    #Create PERFD deamon related dirs
-    mkdir /data/vendor/perfd 0770 root system
-    chmod 2770 /data/vendor/perfd
-    rm /data/vendor/perfd/default_values
-
-    mkdir /data/vendor/secure_element 0777 system system
-    mkdir /data/vendor/nfc 0770 nfc nfc
-
+    # Radio database
     write /data/vendor/radio/copy_complete 0
     chown radio radio /data/vendor/radio/copy_complete
     chmod 0660 /data/vendor/radio/copy_complete
@@ -208,101 +338,67 @@ on post-fs-data
     write /data/vendor/radio/prebuilt_db_support 1
     chown radio radio /data/vendor/radio/prebuilt_db_support
     chmod 0400 /data/vendor/radio/prebuilt_db_support
+
     write /data/vendor/radio/db_check_done 0
     chown radio radio /data/vendor/radio/db_check_done
     chmod 0660 /data/vendor/radio/db_check_done
 
+    # Swap
     mkdir /data/vendor/swap 0770 root system
     chmod 2770 /data/vendor/swap
 
-    # Aggressive read ahead для загрузки
-    write /sys/block/mmcblk0/queue/read_ahead_kb 2048
+    # eMMC + dm I/O tuning
     write /sys/block/mmcblk0/queue/rotational 0
-    write /sys/block/dm-0/queue/read_ahead_kb 2048
-    write /sys/block/dm-1/queue/read_ahead_kb 2048
-    write /sys/block/dm-2/queue/read_ahead_kb 2048
+    write /sys/block/mmcblk0/queue/iostats 0
+    write /sys/block/mmcblk0/queue/add_random 0
+    write /sys/block/mmcblk0/queue/nr_requests 128
+    write /sys/block/mmcblk0/queue/rq_affinity 1
+    write /sys/block/mmcblk0/queue/read_ahead_kb 1024
 
-    mkdir /data/vendor/vpp 0770 media media
-    mkdir /data/vendor/tui 0700 system drmrpc
+    write /sys/block/dm-0/queue/rotational 0
+    write /sys/block/dm-0/queue/iostats 0
+    write /sys/block/dm-0/queue/nr_requests 128
+    write /sys/block/dm-0/queue/rq_affinity 1
+    write /sys/block/dm-0/queue/read_ahead_kb 1024
 
-service vendor.ssr_setup /system/vendor/bin/ssr_setup
-    oneshot
-    disabled
+    write /sys/block/dm-1/queue/rotational 0
+    write /sys/block/dm-1/queue/iostats 0
+    write /sys/block/dm-1/queue/nr_requests 128
+    write /sys/block/dm-1/queue/rq_affinity 1
+    write /sys/block/dm-1/queue/read_ahead_kb 1024
 
-service vendor.ss_ramdump /system/vendor/bin/subsystem_ramdump
-    class main
-    user system
-    group system
-    disabled
+    write /sys/block/dm-2/queue/rotational 0
+    write /sys/block/dm-2/queue/iostats 0
+    write /sys/block/dm-2/queue/nr_requests 128
+    write /sys/block/dm-2/queue/rq_affinity 1
+    write /sys/block/dm-2/queue/read_ahead_kb 1024
 
-on property:ro.vendor.iocgrp.config=1
-    mkdir /dev/blkio
-    mount cgroup none /dev/blkio blkio
-    chown system system /dev/blkio
-    chown system system /dev/blkio/tasks
-    chmod 0664 /dev/blkio/tasks
-    mkdir /dev/blkio/bg 0755 system system
-    chown system system /dev/blkio/bg/tasks
-    chmod 0664 /dev/blkio/bg/tasks
-    write /dev/blkio/blkio.weight 1000
-    write /dev/blkio/bg/blkio.weight 100
+    setprop vold.post_fs_data_done 1
 
-on property:persist.sys.ssr.enable_debug=*
-    write /sys/module/subsystem_restart/parameters/enable_debug ${persist.sys.ssr.enable_debug}
 
-on property:persist.sys.mba_boot_timeout=*
-    write /sys/module/pil_msa/parameters/pbl_mba_boot_timeout_ms ${persist.sys.mba_boot_timeout}
-
-on property:persist.sys.modem_auth_timeout=*
-    write /sys/module/pil_msa/parameters/modem_auth_timeout_ms ${persist.sys.modem_auth_timeout}
-
-on property:persist.sys.pil_proxy_timeout=*
-    write /sys/module/peripheral_loader/parameters/proxy_timeout_ms ${persist.sys.pil_proxy_timeout}
-
-on property:persist.vendor.ssr.restart_level=*
-    start vendor.ssr_setup
-
-on property:persist.vendor.ssr.enable_ramdumps=1
-    write /sys/module/subsystem_restart/parameters/enable_ramdumps 1
-    write /sys/module/qcom_ramdump/parameters/enable_dump_collection 1
-    mkdir /data/vendor/ramdump_ssr 770 system system
-    start vendor.ss_ramdump
-
-on property:persist.vendor.ssr.enable_ramdumps=0
-    write /sys/module/subsystem_restart/parameters/enable_ramdumps 0
-    write /sys/module/qcom_ramdump/parameters/enable_dump_collection 0
-
-on property:persist.vendor.sys.rawdump_copy=1
-    write /sys/kernel/dload/emmc_dload 1
-
-on property:persist.vendor.sys.rawdump_copy=0
-    write /sys/kernel/dload/emmc_dload 0
-
+# ─────────────────────────────────────────────────────────────
+# property triggers
+# ─────────────────────────────────────────────────────────────
 on property:sys.boot_completed=1
     write /dev/kmsg "Boot completed"
 
-    # Reset read ahead к стандарту
+    # Start post-boot tuning
+    start vendor.qcom-post-boot
+
+    # Read ahead back to normal
     write /sys/block/mmcblk0/queue/read_ahead_kb 128
     write /sys/block/dm-0/queue/read_ahead_kb 128
     write /sys/block/dm-1/queue/read_ahead_kb 128
     write /sys/block/dm-2/queue/read_ahead_kb 128
 
+    # Audio / DSP nodes
     chown media audio /sys/kernel/wdsp0/boot
     chown media audio /sys/kernel/wcd_cpe0/fw_name
-
-    # ★ ZRAM VM tune применяется через init.zram.rc
-    # Reinit LMKD
-    setprop lmkd.reinit 1
-
-    # ★ ДОБАВЛЕНО: Установить cgroup swappiness после boot
-    write /sys/fs/cgroup/memory/bg/memory.swappiness 140
-
     chown media audio /sys/kernel/aud_dev/state
     write /sys/devices/virtual/cvp/cvp/boot 1
 
-on property:persist.debug.trace=1
-    mkdir /data/core 0777 root root
-    write /proc/sys/kernel/core_pattern "/data/core/%E.%p.%e"
+    # LPM
+    write /sys/module/lpm_levels/parameters/sleep_disabled 0
 
 on property:vendor.media.target.version=*
     setprop vendor.sys.media.target.version ${vendor.media.target.version}
@@ -314,15 +410,41 @@ on property:vendor.media.target_variant=*
     setprop ro.media.xml_variant.codecs ${vendor.media.target_variant}
     setprop ro.media.xml_variant.codecs_performance ${vendor.media.target_variant}
 
+on property:sys.sysctl.tcp_adv_win_scale=*
+    write /proc/sys/net/ipv4/tcp_adv_win_scale ${sys.sysctl.tcp_adv_win_scale}
+
+on property:ro.vendor.ril.mbn_copy_completed=1
+    write /data/vendor/radio/copy_complete 1
+
+on property:vendor.rild.libpath=*
+    setprop rild.libpath ${vendor.rild.libpath}
+
+on property:ro.vendor.radio.noril=*
+    setprop ro.radio.noril ${ro.vendor.radio.noril}
+
+on property:vendor.opengles.version=*
+    setprop ro.opengles.version ${vendor.opengles.version}
+
+on property:vendor.gpu.available_frequencies=*
+    setprop ro.vendor.gpu.available_frequencies ${vendor.gpu.available_frequencies}
+
+on property:sys.shutdown.requested=*
+    write /sys/kernel/shutdown_wlan/shutdown 1
+    stop cnss-daemon
+
+on property:vold.decrypt=trigger_restart_framework
+    start qcom-c_main-sh
+    restart vendor.audio-hal
+
+
+# ─────────────────────────────────────────────────────────────
+# services
+# ─────────────────────────────────────────────────────────────
 service qcom-c_main-sh /vendor/bin/init.class_main.sh
     class main
     user root
     group root system
     oneshot
-
-on property:vold.decrypt=trigger_restart_framework
-    start qcom-c_main-sh
-    restart vendor.audio-hal
 
 service vendor.qrtr-ns /vendor/bin/qrtr-ns -f
     class core
@@ -331,14 +453,11 @@ service vendor.qrtr-ns /vendor/bin/qrtr-ns -f
     capabilities NET_BIND_SERVICE
     task_profiles ServiceCapacityLow
 
-service irsc_util /vendor/bin/irsc_util "/vendor/etc/sec_config"
+service irsc_util /vendor/bin/irsc_util /vendor/etc/sec_config
     class core
     user root
     oneshot
     task_profiles ServiceCapacityLow
-
-on property:sys.sysctl.tcp_adv_win_scale=*
-    write /proc/sys/net/ipv4/tcp_adv_win_scale ${sys.sysctl.tcp_adv_win_scale}
 
 service cnss-daemon /vendor/bin/cnss-daemon -n -l
     class late_start
@@ -346,10 +465,6 @@ service cnss-daemon /vendor/bin/cnss-daemon -n -l
     group system inet net_admin wifi
     capabilities NET_ADMIN
     task_profiles ServiceCapacityLow
-
-on property:sys.shutdown.requested=*
-    write /sys/kernel/shutdown_wlan/shutdown 1
-    stop cnss-daemon
 
 service ssgqmigd /vendor/bin/ssgqmigd
     class late_start
@@ -363,6 +478,11 @@ service mlid /vendor/bin/mlid
     group gps
     socket mlid stream 0666 gps gps
     task_profiles ServiceCapacityLow
+
+service vendor.hvdcp_opti /vendor/bin/hvdcp_opti
+    class main
+    user root
+    group system wakelock
 
 service loc_launcher /vendor/bin/loc_launcher
     class late_start
@@ -383,12 +503,6 @@ service vendor.qcom-post-boot /vendor/bin/init.qcom.post_boot.sh
     disabled
     oneshot
 
-on property:sys.boot_completed=1
-    start vendor.qcom-post-boot
-
-on property:ro.vendor.ril.mbn_copy_completed=1
-    write /data/vendor/radio/copy_complete 1
-
 service hostapd_fst /vendor/bin/hw/hostapd -dd -g /data/vendor/wifi/hostapd/global
     class main
     capabilities NET_ADMIN NET_RAW
@@ -397,36 +511,13 @@ service hostapd_fst /vendor/bin/hw/hostapd -dd -g /data/vendor/wifi/hostapd/glob
     disabled
     oneshot
 
-service charger /system/bin/charger
-    class charger
-    user system
-    group system graphics input
-    capabilities SYS_BOOT
-    seclabel u:r:charger:s0
-
-service vendor.ssr_diag /system/vendor/bin/ssr_diag
-    class late_start
-    user system
-    group system
-    disabled
-
-on charger
-    start vendor.qcom-post-boot
-
-on property:vendor.rild.libpath=*
-    setprop rild.libpath ${vendor.rild.libpath}
-
-on property:ro.vendor.radio.noril=*
-    setprop ro.radio.noril ${ro.vendor.radio.noril}
-
 service vendor.power_off_alarm /vendor/bin/power_off_alarm
     class core
     group system
     disabled
     oneshot
 
-on property:vendor.opengles.version=*
-    setprop ro.opengles.version ${vendor.opengles.version}
-
-on property:vendor.gpu.available_frequencies=*
-    setprop ro.vendor.gpu.available_frequencies ${vendor.gpu.available_frequencies}
+on charger
+    start vendor.qcom-post-boot
+    start vendor.hvdcp_opti
+    start vendor.power_off_alarm

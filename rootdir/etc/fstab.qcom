@@ -1,31 +1,33 @@
-# Non-A/B fstab.qcom - X00TD WITHOUT ENCRYPTION
-#<src>                                                                <mnt_point>            <type> <mnt_flags and options>                                                                          <fs_mgr_flags>
+# Non-A/B fstab.qcom - ASUS X00TD / X01BD
+# Android 15/16, kernel 4.19
+# FBE v1 legacy + Keymaster 3.0
 
 # Boot partitions
-/dev/block/bootdevice/by-name/boot                                    /boot                  emmc   defaults                                                                                         defaults
-/dev/block/bootdevice/by-name/recovery                                /recovery              emmc   defaults                                                                                         recoveryonly
-/dev/block/by-name/system                                             /system                ext4   ro                                                                                               wait,first_stage_mount
-/dev/block/by-name/vendor                                             /vendor                ext4   ro                                                                                               wait,first_stage_mount
+/dev/block/bootdevice/by-name/boot                                      /boot                  emmc   defaults                                                                                         defaults
+/dev/block/bootdevice/by-name/recovery                                  /recovery              emmc   defaults                                                                                         recoveryonly
+/dev/block/by-name/system                                               /system                ext4   ro                                                                                               wait,first_stage_mount
+/dev/block/by-name/vendor                                               /vendor                ext4   ro                                                                                               wait,first_stage_mount
 
-# Userdata - EXT4 ПЕРВЫМ, БЕЗ ШИФРОВАНИЯ
-/dev/block/bootdevice/by-name/userdata                                /data                  ext4   noatime,nosuid,nodev,barrier=1,noauto_da_alloc,discard,lazytime,errors=panic                     wait,check,quota,reservedsize=128M,formattable
-/dev/block/bootdevice/by-name/userdata                                /data                  f2fs   noatime,nosuid,nodev,discard,reserve_root=32768,resgid=1065,fsync_mode=nobarrier                 wait,check,quota,reservedsize=128M,formattable
+# Userdata
+/dev/block/bootdevice/by-name/userdata           /data               ext4    nosuid,nodev,barrier=1,noauto_da_alloc,discard,noatime,lazytime                       latemount,wait,check,formattable,quota,fileencryption=aes-256-xts:aes-256-cts:v1+emmc_optimized,reservedsize=128M,fsverity
+/dev/block/bootdevice/by-name/userdata           /data               f2fs    nosuid,nodev,noatime,discard,background_gc=off,fsync_mode=nobarrier,lazytime         latemount,wait,check,formattable,quota,fileencryption=aes-256-xts:aes-256-cts:v1+emmc_optimized,reservedsize=128M,fsverity
 
-# External storage - БЕЗ ENCRYPTION
-/devices/platform/soc/c084000.sdhci/mmc_host*                         auto                   auto   defaults                                                                                         wait,voldmanaged=sdcard1:auto
-/devices/platform/soc/a800000.ssusb/a800000.dwc3/xhci-hcd.0.auto*     auto                   auto   defaults                                                                                         wait,voldmanaged=usbotg:auto
+
+# External storage
+/devices/platform/soc/c084000.sdhci/mmc_host*    auto                auto    defaults                                                                                wait,voldmanaged=sdcard1:auto
+/devices/platform/soc/a800000.ssusb/a800000.dwc3/xhci-hcd.*.auto/usb* auto auto defaults                                                                                voldmanaged=usbotg:auto
 
 # Firmware partitions
-/dev/block/bootdevice/by-name/modem                                   /vendor/firmware_mnt   vfat   ro,shortname=lower,uid=1000,gid=1000,dmask=227,fmask=337,context=u:object_r:firmware_file:s0     wait
-/dev/block/bootdevice/by-name/bluetooth                               /vendor/bt_firmware    vfat   ro,shortname=lower,uid=1002,gid=3002,dmask=227,fmask=337,context=u:object_r:bt_firmware_file:s0  wait
-/dev/block/bootdevice/by-name/dsp                                     /vendor/dsp            ext4   ro,nosuid,nodev,barrier=1                                                                        wait
+/dev/block/bootdevice/by-name/modem              /vendor/firmware_mnt vfat   ro,shortname=lower,uid=1000,gid=1000,dmask=227,fmask=337,context=u:object_r:firmware_file:s0 wait
+/dev/block/bootdevice/by-name/bluetooth          /vendor/bt_firmware vfat    ro,shortname=lower,uid=1002,gid=3002,dmask=227,fmask=337,context=u:object_r:bt_firmware_file:s0 wait
+/dev/block/bootdevice/by-name/dsp                /vendor/dsp         ext4    ro,nosuid,nodev,barrier=1                                                               wait
 
-# Cache - БЕЗ ШИФРОВАНИЯ
-/dev/block/bootdevice/by-name/cache                                   /cache                 ext4   noatime,nosuid,nodev,barrier=1                                                                   wait
-/dev/block/bootdevice/by-name/cache                                   /cache                 f2fs   noatime,nosuid,nodev,discard,fsync_mode=nobarrier                                                wait
+# Cache
+/dev/block/bootdevice/by-name/cache              /cache              ext4    noatime,nosuid,nodev,barrier=1                                                          wait
+/dev/block/bootdevice/by-name/cache              /cache              f2fs    noatime,nosuid,nodev,discard,fsync_mode=nobarrier                                       wait
 
 # Persist
-/dev/block/bootdevice/by-name/persist                                 /mnt/vendor/persist    ext4   noatime,nosuid,nodev,barrier=1                                                                   wait
+/dev/block/bootdevice/by-name/persist                                   /mnt/vendor/persist    ext4   noatime,nosuid,nodev,barrier=1                                                                   wait
 
 # Misc
-/dev/block/bootdevice/by-name/misc                                    /misc                  emmc   defaults                                                                                         defaults
+/dev/block/bootdevice/by-name/misc                                      /misc                  emmc   defaults                                                                                         defaults
