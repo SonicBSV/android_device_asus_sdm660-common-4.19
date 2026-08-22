@@ -1,281 +1,382 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ╔══════════════════════════════════════════════════════════╗
-         ║  ASUS X00TD / X01BD — UNLOCKED FULL POWER (420 NITS)     ║
-         ║  Logic: Nits-based mapping (Android 13+ standard)        ║
-         ║  Max Brightness: 255 (Physical Hardware Max)             ║
-         ╚══════════════════════════════════════════════════════════╝ -->
 
-    <!-- ═══════════════════════════════════════════════════════════
-         РАЗДЕЛ 1: ЭКРАН И ЯРКОСТЬ (FULL POWER)
-         ═══════════════════════════════════════════════════════════ -->
+    <!-- =========================================================
+         1. ДИСПЛЕЙ И ЯРКОСТЬ
+         ========================================================= -->
+
+    <integer name="config_defaultRefreshRate">60</integer>
+    <integer name="config_defaultPeakRefreshRate">60</integer>
+    <bool name="config_supportsSeamlessRefreshRateSwitching">false</bool>
 
     <bool name="config_automatic_brightness_available">true</bool>
-    <bool name="config_skipScreenOnBrightnessRamp">true</bool>
+    <bool name="config_skipScreenOnBrightnessRamp">false</bool>
+    <bool name="config_autoBrightnessResetAmbientLuxAfterWarmUp">true</bool>
+    <bool name="config_allowAutoBrightnessWhileDozing">false</bool>
 
-    <!-- Ramp Rate: Возвращаем сток (180/60), т.к. HAL защищает от OVP -->
+    <!-- Скорость изменения яркости (Ramp Rates): 
+         Fast (180) - для ручной регулировки. 
+         Slow (12) - для автоматической. Яркость будет перетекать плавно и незаметно для глаз. -->
     <integer name="config_brightness_ramp_rate_fast">180</integer>
-    <integer name="config_brightness_ramp_rate_slow">60</integer>
+    <integer name="config_brightness_ramp_rate_slow">12</integer>
 
-    <!-- Маппинг: 1..255 = 2.0..420.0 Нит (Честный масштаб) -->
+    <!-- Float-параметры скорости изменения nits (критично для Android 15/16/17) -->
+    <item name="config_brightnessRampRateFast" format="float" type="dimen">180.0</item>
+    <item name="config_brightnessRampRateSlow" format="float" type="dimen">12.0</item>
+
+    <fraction name="config_autoBrightnessAdjustmentMaxGamma">200%</fraction>
+    <integer name="config_autoBrightnessShortTermModelTimeout">300000</integer>
+
+    <!-- Время задержки перед изменением яркости (Debounce в мс):
+         Осветление: 1.5 сек (быстрая реакция на свет).
+         Затемнение: 6.0 сек (защита от случайных теней от пальцев/головы). -->
+    <integer name="config_autoBrightnessBrighteningLightDebounce">1500</integer>
+    <integer name="config_autoBrightnessDarkeningLightDebounce">6000</integer>
+    
+    <integer name="config_autoBrightnessInitialLightSensorRate">-1</integer>
+    <integer name="config_autoBrightnessLightSensorRate">250</integer>
+    <integer name="config_lightSensorWarmupTime">200</integer>
+
     <integer-array name="config_screenBrightnessBacklight">
         <item>1</item>
         <item>255</item>
     </integer-array>
 
     <array name="config_screenBrightnessNits">
-        <item>2.0</item>
-        <item>420.0</item>
+        <item>1.2</item>
+        <item>450.0</item>
     </array>
 
-    <!-- Уровни освещенности -->
+    <!-- Шкала Lux для автояркости (плавные логарифмические шаги) -->
     <integer-array name="config_autoBrightnessLevels">
-        <item>1</item> <item>2</item> <item>3</item> <item>4</item>
-        <item>8</item> <item>12</item> <item>20</item> <item>33</item>
-        <item>55</item> <item>90</item> <item>148</item> <item>245</item>
-        <item>403</item> <item>665</item> <item>1097</item> <item>1808</item>
-        <item>2981</item> <item>5000</item>
+        <item>5</item>
+        <item>20</item>
+        <item>50</item>
+        <item>120</item>
+        <item>300</item>
+        <item>700</item>
+        <item>1500</item>
+        <item>3500</item>
+        <item>7000</item>
     </integer-array>
 
-    <!-- Значения яркости -->
+    <!-- Соответствующие значения nits для экрана (для LCD IPS NT36672) -->
     <array name="config_autoBrightnessDisplayValuesNits">
-        <item>10.45</item> <item>29.25</item> <item>34.24</item> <item>37.51</item>
-        <item>40.01</item> <item>46.88</item> <item>51.62</item> <item>58.61</item>
-        <item>66.89</item> <item>77.61</item> <item>90.22</item> <item>105.80</item>
-        <item>126.07</item> <item>154.17</item> <item>191.83</item> <item>240.74</item>
-        <item>294.84</item> <item>348.05</item> <item>420.00</item> <!-- FULL 420 -->
+        <item>3.5</item>   <!-- Чуть приподняли минимум для читаемости в полной темноте -->
+        <item>7.0</item>
+        <item>15.0</item>
+        <item>28.0</item>
+        <item>45.0</item>
+        <item>85.0</item>
+        <item>145.0</item>
+        <item>225.0</item>
+        <item>330.0</item>
+        <item>450.0</item>  <!-- Максимум панели -->
     </array>
 
-    <!-- ГРАНИЦЫ: 100% UNLOCKED -->
+    <integer-array name="config_autoBrightnessLevelsIdle">
+        <item>5</item>
+        <item>20</item>
+        <item>50</item>
+        <item>120</item>
+        <item>300</item>
+        <item>700</item>
+        <item>1500</item>
+        <item>3500</item>
+        <item>7000</item>
+    </integer-array>
+
+    <array name="config_autoBrightnessDisplayValuesNitsIdle">
+        <item>1.5</item>
+        <item>4.0</item>
+        <item>10.0</item>
+        <item>20.0</item>
+        <item>38.0</item>
+        <item>75.0</item>
+        <item>130.0</item>
+        <item>210.0</item>
+        <item>315.0</item>
+        <item>450.0</item>
+    </array>
+
     <integer name="config_screenBrightnessSettingMinimum">1</integer>
     <integer name="config_screenBrightnessSettingMaximum">255</integer>
     <integer name="config_screenBrightnessSettingDefault">102</integer>
     <integer name="config_screenBrightnessDim">1</integer>
-    <integer name="config_screenBrightnessDoze">1</integer>
+    <integer name="config_screenBrightnessDark">1</integer>
+    <integer name="config_screenBrightnessDoze">17</integer>
 
-    <!-- Float Values: 0.0 - 1.0 (Full Range) -->
     <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.004</item>
     <item name="config_screenBrightnessSettingMaximumFloat" format="float" type="dimen">1.0</item>
     <item name="config_screenBrightnessSettingDefaultFloat" format="float" type="dimen">0.4</item>
     <item name="config_screenBrightnessDimFloat" format="float" type="dimen">0.004</item>
-    <item name="config_screenBrightnessDozeFloat" format="float" type="dimen">0.0</item>
+    <item name="config_screenBrightnessDozeFloat" format="float" type="dimen">0.067</item>
+    <item name="config_screenBrightnessMinimumDimAmountFloat" format="float" type="dimen">0.04</item>
 
-    <!-- Тайминги (Safe) -->
-    <integer name="config_autoBrightnessBrighteningLightDebounce">2000</integer>
-    <integer name="config_autoBrightnessDarkeningLightDebounce">4000</integer>
-    <bool name="config_autoBrightnessResetAmbientLuxAfterWarmUp">true</bool>
+    <!-- Пороги переключения люкс (Hysteresis Levels) -->
+    <integer-array name="config_ambientThresholdLevels">
+        <item>2</item>
+        <item>10</item>
+        <item>50</item>
+        <item>100</item>
+        <item>500</item>
+        <item>1000</item>
+    </integer-array>
 
-    <!-- Ночной режим -->
-    <bool name="config_nightDisplayAvailable">true</bool>
+    <!-- ГИСТЕРЕЗИС НА ОСВЕТЛЕНИЕ (Brightening Thresholds в тысячных долях):
+         Например, <item>1000</item> означает, что уровень света должен вырасти на 100%, 
+         чтобы экран стал ярче. Это ПОЛНОСТЬЮ убирает нервные дерганья экрана от мелких бликов. -->
+    <integer-array name="config_ambientBrighteningThresholds">
+        <item>1000</item> <!-- 100% прироста нужно при свете < 2 lux -->
+        <item>800</item>  <!-- 80% прироста при свете < 10 lux -->
+        <item>500</item>  <!-- 50% прироста при свете < 50 lux -->
+        <item>400</item>  <!-- 40% прироста при свете < 100 lux -->
+        <item>350</item>  <!-- 35% прироста при свете < 500 lux -->
+        <item>300</item>  <!-- 30% прироста при свете < 1000 lux -->
+        <item>250</item>  <!-- 25% прироста при ярком свете > 1000 lux -->
+    </integer-array>
+
+    <!-- ГИСТЕРЕЗИС НА ЗАТЕМНЕНИЕ (Darkening Thresholds):
+         Определяет, насколько процентов свет должен упасть, чтобы экран стал тусклее. 
+         Защищает от ложных затемнений при проносе пальца мимо датчика. -->
+    <integer-array name="config_ambientDarkeningThresholds">
+        <item>800</item>  <!-- Требуется падение на 80% при низком свете -->
+        <item>800</item>
+        <item>500</item>
+        <item>400</item>
+        <item>300</item>
+        <item>200</item>
+        <item>200</item>
+    </integer-array>
+
     <bool name="config_setColorTransformAccelerated">true</bool>
-    <integer name="config_nightDisplayColorTemperatureMin">1600</integer>
-    <integer name="config_nightDisplayColorTemperatureMax">4082</integer>
-    <integer name="config_nightDisplayColorTemperatureDefault">2650</integer>
-    
-    <!-- Refresh Rate (60Hz LCD) -->
-    <integer name="config_defaultRefreshRate">60</integer>
-    <integer name="config_defaultPeakRefreshRate">60</integer>
+    <bool name="config_enableWcgMode">false</bool>
+    <bool name="config_ui_enableFadingMarquee">false</bool>
+    <bool name="config_animateScreenLights">true</bool>
 
-    <!-- ═══════════════════════════════════════════════════════════
-         РАЗДЕЛ 2: СИСТЕМА И ПИТАНИЕ
-         ═══════════════════════════════════════════════════════════ -->
 
-    <bool name="config_enableAutoPowerModes">true</bool>
-    <bool name="config_autoPowerModeUseMotionSensor">false</bool>
-    
-    <!-- ★ Wake on plug/unplug -->
+    <!-- =========================================================
+         2. ПИТАНИЕ, СОН И ПРОБУЖДЕНИЕ
+         ========================================================= -->
+
+    <bool name="config_lidControlsSleep">false</bool>
     <bool name="config_unplugTurnsOnScreen">true</bool>
-    
-    <string name="config_dozeComponent" translatable="false"></string>
-    
-    <!-- ★ Doze/AOD отключены для корректной работы wake on plug -->
+
+    <bool name="config_enableAutoPowerModes">false</bool>
+    <bool name="config_autoPowerModeUseMotionSensor">false</bool>
+    <bool name="config_autoPowerModePrefetchLocation">false</bool>
+
+    <bool name="config_dozeEnabled">false</bool>
     <bool name="config_dozeAfterScreenOffByDefault">false</bool>
     <bool name="config_dozeAlwaysOnDisplayAvailable">false</bool>
+    <bool name="config_dozeAlwaysOnEnabled">false</bool>
     <bool name="config_displayBlanksAfterDoze">false</bool>
-    <bool name="config_allowAutoBrightnessWhileDozing">false</bool>
-    
-    <!-- ★ Dreams отключены по умолчанию -->
-    <bool name="config_dreamsSupported">true</bool>
-    <bool name="config_dreamsEnabledByDefaultConfig">false</bool>
-    <bool name="config_dreamsActivatedOnSleepByDefaultConfig">false</bool>
-    <bool name="config_dreamsEnabledOnBatteryConfig">false</bool>
+    <bool name="config_displayBrightnessBucketsInDoze">false</bool>
+    <bool name="config_dozePulsePickup">false</bool>
+    <bool name="config_dozePickupGestureEnabled">false</bool>
 
-    <!-- Suspend Config -->
-    <bool name="config_powerDecoupleAutoSuspendModeFromDisplay">true</bool>
-    <bool name="config_powerDecoupleInteractiveModeFromDisplay">false</bool> 
-    <bool name="config_suspendWhenScreenOffDueToProximity">true</bool>
+    <bool name="config_powerDecoupleAutoSuspendModeFromDisplay">false</bool>
+    <bool name="config_powerDecoupleInteractiveModeFromDisplay">false</bool>
+    <bool name="config_suspendWhenScreenOffDueToProximity">false</bool>
 
-    <!-- Database optimizations -->
-    <string name="db_default_journal_mode">MEMORY</string>
-    <string name="db_default_sync_mode">OFF</string>
-    <string name="db_wal_sync_mode">OFF</string>
+    <bool name="config_dreamsSupported">false</bool>
+    <bool name="config_flipToScreenOffEnabled">false</bool>
 
-    <!-- SurfaceFlinger -->
-    <bool name="config_sf_slowBlur">true</bool>
-    <bool name="config_sf_limitedAlpha">true</bool>
+    <bool name="config_supportDoubleTapWake">true</bool>
+
+    <integer name="config_minimumScreenOffTimeout">10000</integer>
+    <integer name="config_maximumScreenDimDuration">7000</integer>
+    <fraction name="config_maximumScreenDimRatio">20%</fraction>
+
+    <integer name="config_longPressOnPowerBehavior">1</integer>
+    <integer name="config_keyChordPowerVolumeUp">1</integer>
+
+    <bool name="config_sustainedPerformanceModeSupported">false</bool>
 
 
-    <!-- ═══════════════════════════════════════════════════════════
-         РАЗДЕЛ 3: СЕТЬ И ТЕЛЕФОНИЯ
-         ═══════════════════════════════════════════════════════════ -->
+    <!-- =========================================================
+         3. БАТАРЕЯ И ИНДИКАЦИЯ
+         ========================================================= -->
 
-    <string name="config_radio_access_family" translatable="false">LTE,WCDMA</string>
+    <integer name="config_lowBatteryWarningLevel">15</integer>
+    <integer name="config_criticalBatteryWarningLevel">5</integer>
+
+    <bool name="config_intrusiveBatteryLed">true</bool>
+    <bool name="config_multiColorBatteryLed">true</bool>
+
+    <integer name="config_notificationsBatteryLowARGB">0xFFFF0000</integer>
+    <integer name="config_notificationsBatteryMediumARGB">0xFFFFFF00</integer>
+    <integer name="config_notificationsBatteryFullARGB">0xFF00FF00</integer>
+
+
+    <!-- =========================================================
+         4. ТЕЛЕФОНИЯ И СЕТЬ
+         ========================================================= -->
+
     <integer name="config_num_physical_slots">2</integer>
-
     <bool name="config_voice_capable">true</bool>
     <bool name="config_sms_capable">true</bool>
-    
+    <bool name="config_mobile_data_capable">true</bool>
+    <bool name="config_hotswapCapable">true</bool>
+
+    <bool name="config_cellBroadcastAppLinks">true</bool>
+
+    <string name="config_radio_access_family" translatable="false">LTE|WCDMA|GSM</string>
+
     <bool name="config_carrier_volte_available">true</bool>
     <bool name="config_device_volte_available">true</bool>
+    <bool name="config_device_vt_available">true</bool>
     <bool name="config_carrier_wfc_ims_available">true</bool>
     <bool name="config_device_wfc_ims_available">true</bool>
-    <bool name="config_use_voip_mode_for_ims">true</bool>
+    <bool name="config_carrier_volte_tty_supported">true</bool>
 
-    <bool name="config_switch_phone_on_voice_reg_state_change">true</bool>
-    <bool name="config_speed_up_audio_on_mt_calls">false</bool>
-    <bool name="config_sms_utf8_support">false</bool>
+    <bool name="config_switch_phone_on_voice_reg_state_change">false</bool>
+    <bool name="config_voice_data_sms_auto_fallback">true</bool>
     <bool name="config_useVideoPauseWorkaround">true</bool>
-
-    <string name="config_networkLocationProviderPackageName" translatable="false">com.google.android.gms</string>
-    <string name="config_fusedLocationProviderPackageName" translatable="false">com.google.android.gms</string>
 
     <string-array translatable="false" name="networkAttributes">
         <item>wifi,1,1,1,-1,true</item>
         <item>mobile,0,0,0,-1,true</item>
-        <item>mobile_mms,2,0,2,60000,true</item>
+        <item>mobile_mms,2,0,4,60000,true</item>
         <item>mobile_supl,3,0,2,60000,true</item>
         <item>mobile_dun,4,0,2,60000,true</item>
         <item>mobile_hipri,5,0,3,60000,true</item>
         <item>mobile_fota,10,0,2,60000,true</item>
         <item>mobile_ims,11,0,2,60000,true</item>
         <item>mobile_cbs,12,0,2,60000,true</item>
+        <item>wifi_p2p,13,1,0,-1,true</item>
         <item>bluetooth,7,7,2,-1,true</item>
-        <item>mobile_emergency,15,0,2,-1,true</item>
+        <item>mobile_ia,14,0,2,-1,true</item>
+        <item>mobile_emergency,15,0,5,-1,true</item>
         <item>ethernet,9,9,9,-1,true</item>
     </string-array>
 
     <string-array translatable="false" name="radioAttributes">
-        <item>1,1</item> <item>0,1</item> <item>7,1</item>
+        <item>1,1</item>
+        <item>0,1</item>
+        <item>7,1</item>
     </string-array>
+
+    <integer-array translatable="false" name="config_protectedNetworks">
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+        <item>14</item>
+        <item>15</item>
+    </integer-array>
 
     <string-array name="config_mobile_tcp_buffers">
-        <item>lte:2097152,4194304,8388608,262144,524288,1048576</item>
-        <item>lte_ca:4096,6291456,12582912,4096,1048576,4194304</item>
-        <item>umts:4094,87380,1220608,4096,16384,1220608</item>
-        <item>hspa:4094,87380,1220608,4096,16384,1220608</item>
-        <item>hsdpa:4094,87380,1220608,4096,16384,1220608</item>
-        <item>hsupa:4094,87380,1220608,4096,16384,1220608</item>
-        <item>hspap:4094,87380,1220608,4096,16384,1220608</item>
-        <item>edge:4093,26280,35040,4096,16384,35040</item>
-        <item>gprs:4092,8760,11680,4096,8760,11680</item>
+        <item>lte:524288,1048576,3145728,262144,524288,1048576</item>
+        <item>lte_ca:524288,1048576,4194304,262144,524288,1048576</item>
+        <item>hspap:131072,262144,2097152,32768,131072,262144</item>
+        <item>hspa:131072,262144,2097152,32768,131072,262144</item>
+        <item>hsdpa:131072,262144,2097152,32768,131072,262144</item>
+        <item>hsupa:131072,262144,2097152,32768,131072,262144</item>
+        <item>umts:65536,131072,1048576,16384,65536,262144</item>
+        <item>edge:16384,32768,131072,4096,16384,65536</item>
+        <item>gprs:4096,8192,24576,4096,8192,24576</item>
+        <item>evdo:131072,262144,1048576,16384,65536,262144</item>
     </string-array>
 
-    <string-array translatable="false" name="config_tether_dhcp_range">
-        <item>192.168.42.2</item> <item>192.168.42.254</item>
-        <item>192.168.43.2</item> <item>192.168.43.254</item>
-        <item>192.168.44.2</item> <item>192.168.44.254</item>
-        <item>192.168.45.2</item> <item>192.168.45.254</item>
-    </string-array>
-
+    <integer name="config_mobile_mtu">1500</integer>
+    <integer translatable="false" name="config_networkAvoidBadWifi">0</integer>
     <integer translatable="false" name="config_networkNotifySwitchType">0</integer>
 
+    <bool name="config_enableWifiDisplay">true</bool>
+    <bool name="config_wifiDisplaySupportsProtectedBuffers">false</bool>
 
-    <!-- ═══════════════════════════════════════════════════════════
-         РАЗДЕЛ 4: ИНТЕРФЕЙС И КНОПКИ
-         ═══════════════════════════════════════════════════════════ -->
+    <integer-array translatable="false" name="config_lteDbmThresholds">
+        <item>-140</item>
+        <item>-128</item>
+        <item>-118</item>
+        <item>-108</item>
+        <item>-98</item>
+        <item>-44</item>
+    </integer-array>
 
-    <integer name="config_shortAnimTime">200</integer>
-    <integer name="config_mediumAnimTime">400</integer>
-    <integer name="config_longAnimTime">500</integer>
-
-    <bool name="config_showNavigationBar">true</bool>
-    <integer name="config_navBarInteractionMode">2</integer>
-    <bool name="config_navBarCanMove">true</bool>
-    <bool name="config_navBarTapThrough">false</bool>
-    <bool name="config_imeDrawsImeNavBar">false</bool>
-    <bool name="config_navBarAlwaysShowOnSideEdgeGesture">true</bool>
-    <dimen name="config_backGestureInset">18dp</dimen>
-
-    <array name="config_backGestureInsetScales">
-        <item>0.75</item>
-        <item>1.00</item>
-        <item>1.33</item>
-    </array>
-
-    <bool name="config_supportDoubleTapWake">true</bool>
-
-    <bool name="config_navBarNeedsScrim">true</bool>
-    <bool name="config_allowSeamlessRotationDespiteNavBarMoving">true</bool>
-    <bool name="config_showGesturalNavigationHints">true</bool>
-    <bool name="config_hideNavBarForKeyboard">false</bool>
-    <bool name="config_forceWindowDrawsStatusBarBackground">true</bool>
-    <integer name="config_navBarOpacityMode">0</integer>
-
-    <bool name="config_allowAllRotations">true</bool>
-    <bool name="config_supportAutoRotation">true</bool>
-    <bool name="config_enableAppWidgetService">true</bool>
-    <bool name="config_enableWallpaperService">true</bool>
-    
-    <bool name="config_supportsRoundedCornersOnWindows">true</bool>
-    <string name="config_icon_mask" translatable="false">"M50,0L92,0C96.42,0 100,4.58 100,8L100,92C100,96.42 96.42,100 92,100L8,100C4.58,100 0,96.42 0,92L0,8C0,4.42 4.42,0 8,0L50,0Z"</string>
-    <bool name="config_useRoundIcon">true</bool>
-
-    <!-- ═══════════════════════════════════════════════════════════
-         РАЗДЕЛ 5: ЗВУК, LED, БИОМЕТРИЯ
-         ═══════════════════════════════════════════════════════════ -->
-
-    <bool name="config_useDevInputEventForAudioJack">true</bool>
-    <bool name="config_supportAudioSourceUnprocessed">true</bool>
-    <bool name="config_camera_sound_forced">false</bool>
-
-    <bool name="config_useAttentionLight">true</bool>
-    <bool name="config_intrusiveNotificationLed">true</bool>
-    <bool name="config_notificationBadging">true</bool>
-    
-    <integer name="config_defaultNotificationLedOn">1000</integer>
-    <integer name="config_defaultNotificationLedOff">5000</integer>
-    <color name="config_defaultNotificationColor">#FF00FF00</color>
-
-    <!-- LED батареи -->
-    <integer name="config_notificationsBatteryLowARGB">0xFFFF0000</integer>
-    <integer name="config_notificationsBatteryMediumARGB">0xFF50FF00</integer>
-    <integer name="config_notificationsBatteryFullARGB">0xFF00FF00</integer>
-
-    <bool name="config_enableHapticTextHandle">true</bool>
-
-    <string-array name="config_biometric_sensors" translatable="false">
-        <item>0:2:15</item>
+    <string-array translatable="false" name="config_tether_dhcp_range">
+        <item>192.168.42.2</item>
+        <item>192.168.42.254</item>
+        <item>192.168.43.2</item>
+        <item>192.168.43.254</item>
+        <item>192.168.44.2</item>
+        <item>192.168.44.254</item>
+        <item>192.168.45.2</item>
+        <item>192.168.45.254</item>
+        <item>192.168.46.2</item>
+        <item>192.168.46.254</item>
+        <item>192.168.47.2</item>
+        <item>192.168.47.254</item>
+        <item>192.168.48.2</item>
+        <item>192.168.48.254</item>
+        <item>192.168.49.2</item>
+        <item>192.168.49.254</item>
+        <item>192.168.50.2</item>
+        <item>192.168.50.254</item>
+        <item>192.168.51.2</item>
+        <item>192.168.51.254</item>
     </string-array>
+
+    <integer name="config_sms_authorization_timeout_ms">15000</integer>
+    <bool name="config_sms_authorization_enabled">true</bool>
+    <bool translatable="false" name="config_sms_decode_gsm_8bit_data">true</bool>
+
+
+    <!-- =========================================================
+         5. СКАНЕР ОТПЕЧАТКОВ
+         ========================================================= -->
 
     <integer name="config_fingerprintMaxTemplatesPerUser">5</integer>
     <bool name="config_fingerprintSupportsGestures">false</bool>
+    <bool name="config_is_powerbutton_fps" translatable="false">false</bool>
+    <bool name="config_performantAuthDefault">true</bool>
+    <bool name="config_supportsUdfps">false</bool>
 
-    <bool name="config_hotswapCapable">false</bool>
-    <bool name="config_batterySdCardAccessibility">false</bool>
-    <bool name="config_usbChargingMessage">true</bool>
 
-    <integer name="config_ntpPollingInterval">64800000</integer>
-    <integer name="config_ntpTimeout">5000</integer>
+    <!-- =========================================================
+         6. ЗВУК И УВЕДОМЛЕНИЯ
+         ========================================================= -->
+
+    <bool name="config_useDevInputEventForAudioJack">true</bool>
+    <bool name="config_supportAudioSourceUnprocessed">false</bool>
+    <bool name="config_camera_sound_forced">false</bool>
+    <bool name="config_speed_up_audio_on_mt_calls">true</bool>
+    <bool name="config_alias_ring_notif_stream_types">false</bool>
+
+    <bool name="config_hearing_aid_profile_supported">true</bool>
+
+    <bool name="config_intrusiveNotificationLed">true</bool>
+    <color name="config_defaultNotificationColor">#FF00FF00</color>
+
+    <bool name="config_enableHapticTextHandle">false</bool>
+
+
+    <!-- =========================================================
+         7. ИНТЕРФЕЙС И НАВИГАЦИЯ
+         ========================================================= -->
+
+    <bool name="config_showNavigationBar">true</bool>
+    <integer name="config_overrideHasPermanentMenuKey">2</integer>
+    <integer name="config_navBarInteractionMode">0</integer>
+
+    <bool name="config_freeformWindowManagement">false</bool>
+
+
+    <!-- =========================================================
+         8. ПАМЯТЬ И ПРОИЗВОДИТЕЛЬНОСТЬ
+         ========================================================= -->
+
+    <bool name="config_use16BitTaskSnapshotPixelFormat">true</bool>
+    <bool name="config_pinnerHomeApp">false</bool>
+
+
+    <!-- =========================================================
+         9. ПОЛЬЗОВАТЕЛИ И РАЗНОЕ
+         ========================================================= -->
+
+    <integer name="config_multiuserMaximumUsers">4</integer>
+    <bool name="config_enableMultiUserUI">true</bool>
 
     <string name="config_defaultAutofillService" translatable="false">com.google.android.gms/.autofill.service.AutofillService</string>
-    
-    <!-- ╔══════════════════════════════════════════════════════════╗
-         ║  РАЗДЕЛ 6: ПАМЯТЬ И ПРОИЗВОДИТЕЛЬНОСТЬ (РАСШИРЕННЫЕ)     ║
-         ╚══════════════════════════════════════════════════════════╝ -->
-
-    <!-- Используем системные дефолты - LMKD сам определяет пороги -->
-    <integer name="config_lowMemoryKillerMinFreeKbytesAbsolute">-1</integer>
-    <integer name="config_lowMemoryKillerMinFreeKbytesAdjust">0</integer>
-    <integer name="config_extraFreeKbytesAdjust">0</integer>
-
-    <bool name="config_performantAuthDefault">true</bool>
-    <bool name="config_freeformWindowManagement">true</bool>
-
-    <string-array translatable="false" name="config_defaultPinnerServiceFiles">
-        <item>/system/framework/framework.jar</item>
-        <item>/system/framework/services.jar</item>
-        <item>/apex/com.android.art/javalib/core-oj.jar</item>
-        <item>/apex/com.android.art/javalib/core-libart.jar</item>
-    </string-array>
 
 </resources>
