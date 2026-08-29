@@ -1,7 +1,7 @@
 #============= hal_perf_default ==============
 
 # Связываем с атрибутом (если используешь override, иначе убери)
-typeattribute hal_perf_default hal_perf_override;
+#typeattribute hal_perf_default hal_perf_override;
 
 # Разрешаем запуск сервиса (если нет в common политиках)
 init_daemon_domain(hal_perf_default)

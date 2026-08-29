@@ -420,7 +420,6 @@ PRODUCT_PACKAGES += \
 # ============================================================
 DEVICE_PACKAGE_OVERLAYS += \
     $(COMMON_PATH)/overlay \
-    $(COMMON_PATH)/overlay-lineage \
     $(COMMON_PATH)/overlay-translates
 
 PRODUCT_PACKAGES += com.asus.sdm660.frameworks.overlay
@@ -617,10 +616,11 @@ PRODUCT_COPY_FILES += \
 # ============================================================
 # Soong namespaces
 # ============================================================
-QCOM_SOONG_NAMESPACE := \
-    $(COMMON_PATH)/qcom-caf
-
 PRODUCT_SOONG_NAMESPACES += \
+    device/asus/sdm660-common \
+    hardware/qcom-caf/msm8998 \
+    vendor/qcom/opensource/commonsys-intf/display \
+    vendor/qcom/opensource/commonsys/display \
     vendor/qcom/opensource/display
 
 # ============================================================
@@ -651,24 +651,12 @@ PRODUCT_PACKAGES += \
     android.hardware.thermal@2.0-service.asus_sdm660.qti
 
 # ============================================================
-# Trust HAL
-# ============================================================
-PRODUCT_PACKAGES += \
-    vendor.lineage.trust@1.0-service
-    
-# ============================================================
-# Touch
-# ============================================================
-PRODUCT_PACKAGES += \
-    vendor.lineage.touch@1.0-service.asus_sdm660
-
-# ============================================================
 # USB
 # ============================================================
 PRODUCT_PACKAGES += \
-    usb_compositions.conf \
-    android.hardware.usb@1.0-service.basic \
-    android.hardware.usb.gadget@1.2-service-qti
+    android.hardware.usb@1.3-service-qti \
+    android.hardware.usb.gadget@1.1-service-qti \
+    usb_compositions.conf
 
 PRODUCT_VENDOR_PROPERTIES += \
     vendor.usb.controller=a800000.dwc3

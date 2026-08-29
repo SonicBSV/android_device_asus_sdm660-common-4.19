@@ -39,7 +39,7 @@ allow hal_thermal_default sysfs_thermal:file rw_file_perms;
 allow hal_thermal_default sysfs_thermal:lnk_file read;
 
 # Связываем тип с нашим новым системным атрибутом
-typeattribute hal_thermal_default hal_thermal_override;
+#typeattribute hal_thermal_default hal_thermal_override;
 
 # Разрешаем dac_override (теперь легально через исключение)
 allow hal_thermal_default self:capability { dac_override dac_read_search };

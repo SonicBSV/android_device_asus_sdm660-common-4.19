@@ -11,3 +11,13 @@ allow qti_init_shell configfs:lnk_file create;
 
 allow qti_init_shell proc_page_cluster:file w_file_perms;
 allow qti_init_shell proc_sched:file rw_file_perms;
+
+allow qti_init_shell root_block_device:blk_file getattr;
+
+allow qti_init_shell sensors_persist_file:dir create_dir_perms;
+allow qti_init_shell sensors_persist_file:file create_file_perms;
+allow qti_init_shell persist_file:dir search;
+# Разрешаем запускать службу сенсоров
+set_prop(qti_init_shell, system_prop)
+
+allow qti_init_shell sysfs:file { open write getattr };
