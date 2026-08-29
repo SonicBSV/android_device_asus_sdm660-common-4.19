@@ -1,40 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2025 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
 <resources>
 
     <!-- =========================================================
          1. ДИСПЛЕЙ И ЯРКОСТЬ
          ========================================================= -->
 
-    <integer name="config_defaultRefreshRate">60</integer>
     <integer name="config_defaultPeakRefreshRate">60</integer>
     <bool name="config_supportsSeamlessRefreshRateSwitching">false</bool>
 
     <bool name="config_automatic_brightness_available">true</bool>
-    <bool name="config_skipScreenOnBrightnessRamp">false</bool>
-    <bool name="config_autoBrightnessResetAmbientLuxAfterWarmUp">true</bool>
-    <bool name="config_allowAutoBrightnessWhileDozing">false</bool>
 
-    <!-- Скорость изменения яркости (Ramp Rates): 
-         Fast (180) - для ручной регулировки. 
-         Slow (12) - для автоматической. Яркость будет перетекать плавно и незаметно для глаз. -->
-    <integer name="config_brightness_ramp_rate_fast">180</integer>
+    <!-- Скорость изменения автоматической яркости (Ramp Rate). 
+         В Android 15/16/17 используются только Integer значения медленной регулировки. -->
     <integer name="config_brightness_ramp_rate_slow">12</integer>
 
-    <!-- Float-параметры скорости изменения nits (критично для Android 15/16/17) -->
-    <item name="config_brightnessRampRateFast" format="float" type="dimen">180.0</item>
-    <item name="config_brightnessRampRateSlow" format="float" type="dimen">12.0</item>
-
     <fraction name="config_autoBrightnessAdjustmentMaxGamma">200%</fraction>
-    <integer name="config_autoBrightnessShortTermModelTimeout">300000</integer>
 
     <!-- Время задержки перед изменением яркости (Debounce в мс):
          Осветление: 1.5 сек (быстрая реакция на свет).
-         Затемнение: 6.0 сек (защита от случайных теней от пальцев/головы). -->
+         Затемнение: 6.0 сек (защита от случайных теней). -->
     <integer name="config_autoBrightnessBrighteningLightDebounce">1500</integer>
     <integer name="config_autoBrightnessDarkeningLightDebounce">6000</integer>
     
-    <integer name="config_autoBrightnessInitialLightSensorRate">-1</integer>
-    <integer name="config_autoBrightnessLightSensorRate">250</integer>
     <integer name="config_lightSensorWarmupTime">200</integer>
 
     <integer-array name="config_screenBrightnessBacklight">
@@ -100,18 +91,15 @@
     </array>
 
     <integer name="config_screenBrightnessSettingMinimum">1</integer>
-    <integer name="config_screenBrightnessSettingMaximum">255</integer>
-    <integer name="config_screenBrightnessSettingDefault">102</integer>
     <integer name="config_screenBrightnessDim">1</integer>
-    <integer name="config_screenBrightnessDark">1</integer>
     <integer name="config_screenBrightnessDoze">17</integer>
 
+    <!-- Float-параметры яркости (КРИТИЧЕСКИ ВАЖНО для Android 16) -->
     <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.004</item>
     <item name="config_screenBrightnessSettingMaximumFloat" format="float" type="dimen">1.0</item>
     <item name="config_screenBrightnessSettingDefaultFloat" format="float" type="dimen">0.4</item>
     <item name="config_screenBrightnessDimFloat" format="float" type="dimen">0.004</item>
     <item name="config_screenBrightnessDozeFloat" format="float" type="dimen">0.067</item>
-    <item name="config_screenBrightnessMinimumDimAmountFloat" format="float" type="dimen">0.04</item>
 
     <!-- Пороги переключения люкс (Hysteresis Levels) -->
     <integer-array name="config_ambientThresholdLevels">
@@ -123,24 +111,20 @@
         <item>1000</item>
     </integer-array>
 
-    <!-- ГИСТЕРЕЗИС НА ОСВЕТЛЕНИЕ (Brightening Thresholds в тысячных долях):
-         Например, <item>1000</item> означает, что уровень света должен вырасти на 100%, 
-         чтобы экран стал ярче. Это ПОЛНОСТЬЮ убирает нервные дерганья экрана от мелких бликов. -->
+    <!-- ГИСТЕРЕЗИС НА ОСВЕТЛЕНИЕ (Brightening Thresholds) -->
     <integer-array name="config_ambientBrighteningThresholds">
-        <item>1000</item> <!-- 100% прироста нужно при свете < 2 lux -->
-        <item>800</item>  <!-- 80% прироста при свете < 10 lux -->
-        <item>500</item>  <!-- 50% прироста при свете < 50 lux -->
-        <item>400</item>  <!-- 40% прироста при свете < 100 lux -->
-        <item>350</item>  <!-- 35% прироста при свете < 500 lux -->
-        <item>300</item>  <!-- 30% прироста при свете < 1000 lux -->
-        <item>250</item>  <!-- 25% прироста при ярком свете > 1000 lux -->
+        <item>1000</item>
+        <item>800</item>  
+        <item>500</item>  
+        <item>400</item>  
+        <item>350</item>  
+        <item>300</item>  
+        <item>250</item>  
     </integer-array>
 
-    <!-- ГИСТЕРЕЗИС НА ЗАТЕМНЕНИЕ (Darkening Thresholds):
-         Определяет, насколько процентов свет должен упасть, чтобы экран стал тусклее. 
-         Защищает от ложных затемнений при проносе пальца мимо датчика. -->
+    <!-- ГИСТЕРЕЗИС НА ЗАТЕМНЕНИЕ (Darkening Thresholds) -->
     <integer-array name="config_ambientDarkeningThresholds">
-        <item>800</item>  <!-- Требуется падение на 80% при низком свете -->
+        <item>800</item>  
         <item>800</item>
         <item>500</item>
         <item>400</item>
@@ -149,9 +133,6 @@
         <item>200</item>
     </integer-array>
 
-    <bool name="config_setColorTransformAccelerated">true</bool>
-    <bool name="config_enableWcgMode">false</bool>
-    <bool name="config_ui_enableFadingMarquee">false</bool>
     <bool name="config_animateScreenLights">true</bool>
 
 
@@ -159,39 +140,22 @@
          2. ПИТАНИЕ, СОН И ПРОБУЖДЕНИЕ
          ========================================================= -->
 
-    <bool name="config_lidControlsSleep">false</bool>
     <bool name="config_unplugTurnsOnScreen">true</bool>
-
-    <bool name="config_enableAutoPowerModes">false</bool>
     <bool name="config_autoPowerModeUseMotionSensor">false</bool>
     <bool name="config_autoPowerModePrefetchLocation">false</bool>
 
-    <bool name="config_dozeEnabled">false</bool>
-    <bool name="config_dozeAfterScreenOffByDefault">false</bool>
-    <bool name="config_dozeAlwaysOnDisplayAvailable">false</bool>
+    <!-- Doze: включаем для прослушивания уведомлений -->
+    <bool name="config_dozeAfterScreenOffByDefault">true</bool>
     <bool name="config_dozeAlwaysOnEnabled">false</bool>
-    <bool name="config_displayBlanksAfterDoze">false</bool>
-    <bool name="config_displayBrightnessBucketsInDoze">false</bool>
-    <bool name="config_dozePulsePickup">false</bool>
-    <bool name="config_dozePickupGestureEnabled">false</bool>
+    <bool name="config_displayBlanksAfterDoze">true</bool>
 
-    <bool name="config_powerDecoupleAutoSuspendModeFromDisplay">false</bool>
-    <bool name="config_powerDecoupleInteractiveModeFromDisplay">false</bool>
-    <bool name="config_suspendWhenScreenOffDueToProximity">false</bool>
-
+    <!-- Глубокий сон при закрытом датчике приближения (у уха) -->
+    <bool name="config_suspendWhenScreenOffDueToProximity">true</bool>
     <bool name="config_dreamsSupported">false</bool>
     <bool name="config_flipToScreenOffEnabled">false</bool>
-
     <bool name="config_supportDoubleTapWake">true</bool>
 
-    <integer name="config_minimumScreenOffTimeout">10000</integer>
-    <integer name="config_maximumScreenDimDuration">7000</integer>
-    <fraction name="config_maximumScreenDimRatio">20%</fraction>
-
-    <integer name="config_longPressOnPowerBehavior">1</integer>
-    <integer name="config_keyChordPowerVolumeUp">1</integer>
-
-    <bool name="config_sustainedPerformanceModeSupported">false</bool>
+    <string name="config_dozeComponent" translatable="false">com.android.systemui/com.android.systemui.doze.DozeService</string>
 
 
     <!-- =========================================================
@@ -201,12 +165,11 @@
     <integer name="config_lowBatteryWarningLevel">15</integer>
     <integer name="config_criticalBatteryWarningLevel">5</integer>
 
-    <bool name="config_intrusiveBatteryLed">true</bool>
-    <bool name="config_multiColorBatteryLed">true</bool>
-
-    <integer name="config_notificationsBatteryLowARGB">0xFFFF0000</integer>
-    <integer name="config_notificationsBatteryMediumARGB">0xFFFFFF00</integer>
-    <integer name="config_notificationsBatteryFullARGB">0xFF00FF00</integer>
+    <!-- Настройки индикатора уведомлений -->
+    <color name="config_notificationsBatteryFullARGB">#FF00FF00</color>
+    <bool name="config_intrusiveNotificationLed">true</bool>
+    <integer name="config_notificationsBatteryLedOn">500</integer>
+    <integer name="config_notificationsBatteryLedOff">2000</integer>
 
 
     <!-- =========================================================
@@ -214,12 +177,7 @@
          ========================================================= -->
 
     <integer name="config_num_physical_slots">2</integer>
-    <bool name="config_voice_capable">true</bool>
-    <bool name="config_sms_capable">true</bool>
-    <bool name="config_mobile_data_capable">true</bool>
     <bool name="config_hotswapCapable">true</bool>
-
-    <bool name="config_cellBroadcastAppLinks">true</bool>
 
     <string name="config_radio_access_family" translatable="false">LTE|WCDMA|GSM</string>
 
@@ -228,42 +186,33 @@
     <bool name="config_device_vt_available">true</bool>
     <bool name="config_carrier_wfc_ims_available">true</bool>
     <bool name="config_device_wfc_ims_available">true</bool>
-    <bool name="config_carrier_volte_tty_supported">true</bool>
 
     <bool name="config_switch_phone_on_voice_reg_state_change">false</bool>
     <bool name="config_voice_data_sms_auto_fallback">true</bool>
     <bool name="config_useVideoPauseWorkaround">true</bool>
 
     <string-array translatable="false" name="networkAttributes">
-        <item>wifi,1,1,1,-1,true</item>
-        <item>mobile,0,0,0,-1,true</item>
-        <item>mobile_mms,2,0,4,60000,true</item>
-        <item>mobile_supl,3,0,2,60000,true</item>
-        <item>mobile_dun,4,0,2,60000,true</item>
-        <item>mobile_hipri,5,0,3,60000,true</item>
-        <item>mobile_fota,10,0,2,60000,true</item>
-        <item>mobile_ims,11,0,2,60000,true</item>
-        <item>mobile_cbs,12,0,2,60000,true</item>
-        <item>wifi_p2p,13,1,0,-1,true</item>
-        <item>bluetooth,7,7,2,-1,true</item>
-        <item>mobile_ia,14,0,2,-1,true</item>
-        <item>mobile_emergency,15,0,5,-1,true</item>
-        <item>ethernet,9,9,9,-1,true</item>
+        <item>"wifi,1,1,1,-1,true"</item>
+        <item>"mobile,0,0,0,-1,true"</item>
+        <item>"mobile_mms,2,0,4,60000,true"</item>
+        <item>"mobile_supl,3,0,2,60000,true"</item>
+        <item>"mobile_dun,4,0,2,60000,true"</item>
+        <item>"mobile_hipri,5,0,3,60000,true"</item>
+        <item>"mobile_fota,10,0,2,60000,true"</item>
+        <item>"mobile_ims,11,0,2,60000,true"</item>
+        <item>"mobile_cbs,12,0,2,60000,true"</item>
+        <item>"wifi_p2p,13,1,0,-1,true"</item>
+        <item>"bluetooth,7,7,2,-1,true"</item>
+        <item>"mobile_ia,14,0,2,-1,true"</item>
+        <item>"mobile_emergency,15,0,5,-1,true"</item>
+        <item>"ethernet,9,9,9,-1,true"</item>
     </string-array>
 
     <string-array translatable="false" name="radioAttributes">
-        <item>1,1</item>
-        <item>0,1</item>
-        <item>7,1</item>
+        <item>"1,1"</item>
+        <item>"0,1"</item>
+        <item>"7,1"</item>
     </string-array>
-
-    <integer-array translatable="false" name="config_protectedNetworks">
-        <item>10</item>
-        <item>11</item>
-        <item>12</item>
-        <item>14</item>
-        <item>15</item>
-    </integer-array>
 
     <string-array name="config_mobile_tcp_buffers">
         <item>lte:524288,1048576,3145728,262144,524288,1048576</item>
@@ -278,21 +227,8 @@
         <item>evdo:131072,262144,1048576,16384,65536,262144</item>
     </string-array>
 
-    <integer name="config_mobile_mtu">1500</integer>
     <integer translatable="false" name="config_networkAvoidBadWifi">0</integer>
-    <integer translatable="false" name="config_networkNotifySwitchType">0</integer>
-
     <bool name="config_enableWifiDisplay">true</bool>
-    <bool name="config_wifiDisplaySupportsProtectedBuffers">false</bool>
-
-    <integer-array translatable="false" name="config_lteDbmThresholds">
-        <item>-140</item>
-        <item>-128</item>
-        <item>-118</item>
-        <item>-108</item>
-        <item>-98</item>
-        <item>-44</item>
-    </integer-array>
 
     <string-array translatable="false" name="config_tether_dhcp_range">
         <item>192.168.42.2</item>
@@ -317,20 +253,12 @@
         <item>192.168.51.254</item>
     </string-array>
 
-    <integer name="config_sms_authorization_timeout_ms">15000</integer>
-    <bool name="config_sms_authorization_enabled">true</bool>
-    <bool translatable="false" name="config_sms_decode_gsm_8bit_data">true</bool>
-
 
     <!-- =========================================================
          5. СКАНЕР ОТПЕЧАТКОВ
          ========================================================= -->
 
-    <integer name="config_fingerprintMaxTemplatesPerUser">5</integer>
-    <bool name="config_fingerprintSupportsGestures">false</bool>
-    <bool name="config_is_powerbutton_fps" translatable="false">false</bool>
     <bool name="config_performantAuthDefault">true</bool>
-    <bool name="config_supportsUdfps">false</bool>
 
 
     <!-- =========================================================
@@ -338,17 +266,9 @@
          ========================================================= -->
 
     <bool name="config_useDevInputEventForAudioJack">true</bool>
-    <bool name="config_supportAudioSourceUnprocessed">false</bool>
-    <bool name="config_camera_sound_forced">false</bool>
     <bool name="config_speed_up_audio_on_mt_calls">true</bool>
-    <bool name="config_alias_ring_notif_stream_types">false</bool>
 
-    <bool name="config_hearing_aid_profile_supported">true</bool>
-
-    <bool name="config_intrusiveNotificationLed">true</bool>
     <color name="config_defaultNotificationColor">#FF00FF00</color>
-
-    <bool name="config_enableHapticTextHandle">false</bool>
 
 
     <!-- =========================================================
@@ -357,9 +277,6 @@
 
     <bool name="config_showNavigationBar">true</bool>
     <integer name="config_overrideHasPermanentMenuKey">2</integer>
-    <integer name="config_navBarInteractionMode">0</integer>
-
-    <bool name="config_freeformWindowManagement">false</bool>
 
 
     <!-- =========================================================
@@ -367,15 +284,11 @@
          ========================================================= -->
 
     <bool name="config_use16BitTaskSnapshotPixelFormat">true</bool>
-    <bool name="config_pinnerHomeApp">false</bool>
 
 
     <!-- =========================================================
          9. ПОЛЬЗОВАТЕЛИ И РАЗНОЕ
          ========================================================= -->
-
-    <integer name="config_multiuserMaximumUsers">4</integer>
-    <bool name="config_enableMultiUserUI">true</bool>
 
     <string name="config_defaultAutofillService" translatable="false">com.google.android.gms/.autofill.service.AutofillService</string>
 
