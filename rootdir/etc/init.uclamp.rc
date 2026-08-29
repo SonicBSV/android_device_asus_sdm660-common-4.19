@@ -1,27 +1,52 @@
 # UCLAMP cgroup v2 configuration for SDM660/636 on Android 16/17
 
 on property:vendor.post_boot.parsed=1
-    # top-app group (Активное приложение — максимальный приоритет)
+    # top-app (активное приложение)
     write /sys/fs/cgroup/top-app/cpu.uclamp.min 20
     write /sys/fs/cgroup/top-app/cpu.uclamp.max 100
     write /sys/fs/cgroup/top-app/cpu.uclamp.latency_sensitive 1
 
-    # foreground group (Приложения на переднем плане)
+    # foreground (передний план)
     write /sys/fs/cgroup/foreground/cpu.uclamp.min 5
     write /sys/fs/cgroup/foreground/cpu.uclamp.max 100
     write /sys/fs/cgroup/foreground/cpu.uclamp.latency_sensitive 0
 
-    # background group (Фоновые тяжелые процессы — жесткое ограничение)
+    # foreground_window (оконный менеджер, анимации)
+    write /sys/fs/cgroup/foreground_window/cpu.uclamp.min 15
+    write /sys/fs/cgroup/foreground_window/cpu.uclamp.max 100
+    write /sys/fs/cgroup/foreground_window/cpu.uclamp.latency_sensitive 1
+
+    # system (внутренние процессы ОС)
+    write /sys/fs/cgroup/system/cpu.uclamp.min 5
+    write /sys/fs/cgroup/system/cpu.uclamp.max 100
+    write /sys/fs/cgroup/system/cpu.uclamp.latency_sensitive 0
+
+    # background (фоновые тяжёлые процессы)
     write /sys/fs/cgroup/background/cpu.uclamp.min 0
     write /sys/fs/cgroup/background/cpu.uclamp.max 40
     write /sys/fs/cgroup/background/cpu.uclamp.latency_sensitive 0
 
-    # system-background (Фоновые системные демоны)
+    # system-background (системные демоны)
     write /sys/fs/cgroup/system-background/cpu.uclamp.min 0
     write /sys/fs/cgroup/system-background/cpu.uclamp.max 50
     write /sys/fs/cgroup/system-background/cpu.uclamp.latency_sensitive 0
 
-    # rt (Процессы реального времени, аудио и т.д.)
+    # rt (реальное время, аудио)
     write /sys/fs/cgroup/rt/cpu.uclamp.min 30
     write /sys/fs/cgroup/rt/cpu.uclamp.max 100
     write /sys/fs/cgroup/rt/cpu.uclamp.latency_sensitive 1
+
+    # camera-daemon (сервис камеры)
+    write /sys/fs/cgroup/camera-daemon/cpu.uclamp.min 30
+    write /sys/fs/cgroup/camera-daemon/cpu.uclamp.max 100
+    write /sys/fs/cgroup/camera-daemon/cpu.uclamp.latency_sensitive 1
+
+    # nnapi-hal (нейросети)
+    write /sys/fs/cgroup/nnapi-hal/cpu.uclamp.min 5
+    write /sys/fs/cgroup/nnapi-hal/cpu.uclamp.max 100
+    write /sys/fs/cgroup/nnapi-hal/cpu.uclamp.latency_sensitive 0
+
+    # dex2oat (фоновый компилятор — жёсткий лимит частоты)
+    write /sys/fs/cgroup/dex2oat/cpu.uclamp.min 0
+    write /sys/fs/cgroup/dex2oat/cpu.uclamp.max 35
+    write /sys/fs/cgroup/dex2oat/cpu.uclamp.latency_sensitive 0

@@ -17,17 +17,11 @@ service zram_vm_tune /vendor/bin/init.zram_vm.sh
     disabled
 
 # ═══════════════════════════════════════════════════════════════
-# ZRAM TRIGGERS — ПРАВИЛЬНЫЙ ПОРЯДОК
+# ZRAM TRIGGERS
 # ═══════════════════════════════════════════════════════════════
 
 on post-fs-data
     start zram_config
 
 on property:vendor.zram.configured=1
-    start zram_vm_tune
-
-on property:sys.boot_completed=1
-    start zram_vm_tune
-
-on property:lmkd.reinit=1
     start zram_vm_tune

@@ -60,28 +60,30 @@ configure_cpu_governor() {
 
     for cpu in /sys/devices/system/cpu/cpu[0-7]; do
         if [ -f "$cpu/online" ]; then
-            echo 1 > "$cpu/online"
+            write "$cpu/online" 1
         fi
     done
 }
 
 # ═══════════════════════════════════════════════════════════════════════════
-# 2. CPUSETS (MIGRATED TO CGROUP V2)
+# 2. CPUSETS (CGROUP V1)
 # ═══════════════════════════════════════════════════════════════════════════
 configure_cpusets() {
     write /dev/cpuset/background/mems 0
     write /dev/cpuset/system-background/mems 0
     write /dev/cpuset/restricted/mems 0
     write /dev/cpuset/foreground/mems 0
+    write /dev/cpuset/foreground_window/mems 0
     write /dev/cpuset/top-app/mems 0
 
-    # LITTLE = cpu0-3
+    # LITTLE кластер (cpu0-3) для энергосбережения фоновых задач
     write /dev/cpuset/background/cpus 0-3
     write /dev/cpuset/system-background/cpus 0-3
     write /dev/cpuset/restricted/cpus 0-3
 
-    # All cores = cpu0-7
+    # Все ядра (cpu0-7) для тяжелых и активных приложений
     write /dev/cpuset/foreground/cpus 0-7
+    write /dev/cpuset/foreground_window/cpus 0-7
     write /dev/cpuset/top-app/cpus 0-7
 }
 
@@ -90,10 +92,10 @@ configure_cpusets() {
 # ═══════════════════════════════════════════════════════════════════════════
 configure_walt() {
     write /proc/sys/kernel/sched_walt_rotate_big_tasks 1
-    write /proc/sys/kernel/sched_upmigrate 95
-    write /proc/sys/kernel/sched_downmigrate 85
-    write /proc/sys/kernel/sched_group_upmigrate 95
-    write /proc/sys/kernel/sched_group_downmigrate 85
+    write /proc/sys/kernel/sched_upmigrate 80
+    write /proc/sys/kernel/sched_downmigrate 65
+    write /proc/sys/kernel/sched_group_upmigrate 85
+    write /proc/sys/kernel/sched_group_downmigrate 70
 }
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -163,14 +165,17 @@ configure_bus_dcvs() {
 }
 
 # ═══════════════════════════════════════════════════════════════════════════
-# 6. I/O TUNING
+# 6. I/O TUNING — оптимизировано для eMMC
 # ═══════════════════════════════════════════════════════════════════════════
 configure_storage_io() {
     if [ -b /dev/block/mmcblk0 ] || [ -d /sys/block/mmcblk0 ]; then
+        write_str /sys/block/mmcblk0/queue/scheduler bfq
         write /sys/block/mmcblk0/queue/read_ahead_kb 128
         write /sys/block/mmcblk0/queue/iosched/slice_idle 0
         write /sys/block/mmcblk0/queue/iosched/low_latency 1
         write /sys/block/mmcblk0/queue/iosched/back_seek_penalty 1
+        write /sys/block/mmcblk0/queue/iosched/strict_guarantees 0
+        write /sys/block/mmcblk0/queue/nr_requests 128
     fi
 
     if [ -b /dev/block/mmcblk1 ] || [ -d /sys/block/mmcblk1 ]; then
@@ -183,6 +188,10 @@ configure_storage_io() {
     for dm in /sys/block/dm-*; do
         [ -d "$dm" ] && write "$dm/queue/read_ahead_kb" 128
     done
+
+    if [ -d /sys/block/zram0 ]; then
+        write /sys/block/zram0/queue/read_ahead_kb 0
+    fi
 }
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -223,17 +232,10 @@ main() {
 
             write /proc/sys/kernel/sched_boost 0
 
-            if [ -e /sys/kernel/boot_cdsp/boot ]; then
-                echo 1 > /sys/kernel/boot_cdsp/boot
-                log -t "$LOGTAG" -p i "boot_cdsp triggered"
-            fi
+            write /sys/kernel/boot_cdsp/boot 1
+            write /sys/devices/virtual/npu/msm_npu/boot 1
 
-            if [ -e /sys/devices/virtual/npu/msm_npu/boot ]; then
-                echo 1 > /sys/devices/virtual/npu/msm_npu/boot
-                log -t "$LOGTAG" -p i "NPU boot triggered"
-            fi
-
-            if [ -e /sys/kernel/boot_cdsp/boot ] || [ -d /sys/class/remoteproc/remoteproc2 ]; then
+            if [ -d /sys/class/remoteproc/remoteproc2 ] || [ -e /sys/kernel/boot_cdsp/boot ]; then
                 start vendor.cdsprpcd
                 log -t "$LOGTAG" -p i "CDSP present, starting vendor.cdsprpcd"
             else
@@ -247,7 +249,6 @@ main() {
             ;;
     esac
 
-    # This triggers init.uclamp.rc
     setprop vendor.post_boot.parsed 1
 }
 

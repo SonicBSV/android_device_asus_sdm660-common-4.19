@@ -2,6 +2,7 @@
 
 # ═══════════════════════════════════════════════════════════════
 # ZRAM CONFIGURATION — UNIVERSAL 3/4/6 GB — ANDROID 13/14
+# Optimized for SDM660 + eMMC
 # ═══════════════════════════════════════════════════════════════
 
 ZRAM_DEV=/dev/block/zram0
@@ -38,13 +39,14 @@ if [ -z "$ZRAM_SIZE" ] || [ "$ZRAM_SIZE" = "0" ]; then
     else
         # 3 GB
         ZRAM_SIZE="1610612736"      # 1.5 GB
-        ZRAM_STREAMS="8"
+        ZRAM_STREAMS="4"
         ZRAM_ALGO="lz4"
     fi
     echo "ZRAM: Using fallback for ${RAM_MB}MB RAM" > /dev/kmsg
 fi
 
-[ -z "$ZRAM_STREAMS" ] && ZRAM_STREAMS="8"
+# Финальные подстраховки
+[ -z "$ZRAM_STREAMS" ] && ZRAM_STREAMS="4"
 [ -z "$ZRAM_ALGO" ] && ZRAM_ALGO="lz4"
 
 # ═══════════════════════════════════════════════════════════════
@@ -84,8 +86,21 @@ echo "$ZRAM_SIZE" > ${ZRAM_SYS}/disksize
 # 4. Форматируем
 mkswap $ZRAM_DEV
 
-# 5. Включаем swap
+# 5. Включаем swap с максимальным приоритетом
 swapon -p 32767 $ZRAM_DEV
+
+# ═══════════════════════════════════════════════════════════════
+# ОТКЛЮЧАЕМ WRITEBACK НА eMMC (критично!)
+# Запись zRAM на eMMC = смерть производительности и износ NAND
+# ═══════════════════════════════════════════════════════════════
+if [ -e ${ZRAM_SYS}/writeback_limit_enable ]; then
+    echo 0 > ${ZRAM_SYS}/writeback_limit_enable
+    echo "ZRAM: writeback disabled" > /dev/kmsg
+fi
+
+if [ -e ${ZRAM_SYS}/writeback_limit ]; then
+    echo 0 > ${ZRAM_SYS}/writeback_limit
+fi
 
 # ═══════════════════════════════════════════════════════════════
 # ПРОВЕРКА И СИГНАЛ ГОТОВНОСТИ
