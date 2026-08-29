@@ -162,7 +162,7 @@
         <item>org.telegram.messenger</item>
         <item>com.microsoft.teams</item>
         <item>com.discord</item>
-	    <item>org.thunderdog.challegram</item>
+	<item>org.thunderdog.challegram</item>
         <item>us.zoom.videomeetings</item>
     </string-array> 
 
@@ -173,8 +173,5 @@
 
     <!-- Высокий aspect ratio (18:9) -->
     <bool name="config_haveHigherAspectRatioScreen">true</bool>
-
-    <!-- Устаревшее шифрование (нет) -->
-    <bool name="config_trustLegacyEncryption">false</bool>
 
 </resources>
