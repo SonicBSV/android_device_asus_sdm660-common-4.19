@@ -1,5 +1,6 @@
 #
 # vendor.prop for sdm660 (X00TD/X01BD Optimized)
+# Android 13/14 — eMMC + LPDDR4x
 #
 
 # ═══════════════════════════════════════════════════════════════
@@ -99,7 +100,6 @@ persist.vendor.camera.dual.isp.sync=0
 # Display HAL & Graphics Hardware
 # ═══════════════════════════════════════════════════════════════
 vendor.display.disable_rotator_downscale=1
-sdm.debug.disable_skip_validate=1
 
 # ═══════════════════════════════════════════════════════════════
 # DRM
@@ -192,7 +192,9 @@ sys.vendor.shutdown.waittime=500
 # ═══════════════════════════════════════════════════════════════
 # Incremental FS
 # ═══════════════════════════════════════════════════════════════
-ro.incremental.enable=1
+# На eMMC Incremental FS добавляет overhead. Отключаем.
+# Play Feature Delivery будет работать через стандартную установку.
+ro.incremental.enable=0
 
 # ═══════════════════════════════════════════════════════════════
 # Crypto
