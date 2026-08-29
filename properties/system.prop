@@ -1,21 +1,47 @@
 #
 # system.prop for sdm660 (X00TD/X01BD Optimized)
+# Android 13/14 — eMMC + LPDDR4x
 #
 
 # ═══════════════════════════════════════════════════════════════
 # ART / Dex2oat Optimization
 # ═══════════════════════════════════════════════════════════════
 pm.dexopt.ab-ota=speed-profile
+pm.dexopt.bg-dexopt=speed-profile
+pm.dexopt.first-boot=quicken
+pm.dexopt.boot-after-ota=verify
+pm.dexopt.install=speed-profile
+pm.dexopt.install-fast=skip
+pm.dexopt.install-bulk=quicken
+pm.dexopt.install-bulk-secondary=verify
+pm.dexopt.install-bulk-downgraded=verify
+pm.dexopt.install-bulk-secondary-downgraded=extract
+pm.dexopt.shared=speed
+
 dalvik.vm.dex2oat64.enabled=true
 dalvik.vm.boot-dex2oat-cpu-set=0,1,2,3,4,5,6,7
 dalvik.vm.boot-dex2oat-threads=8
 dalvik.vm.dex2oat-cpu-set=0,1,2,3,4,5,6,7
-dalvik.vm.dex2oat-filter=speed
-# 6 потоков чтобы UI не подвисал при установке приложений
-dalvik.vm.dex2oat-threads=6
+dalvik.vm.dex2oat-threads=4
+dalvik.vm.dex2oat-filter=speed-profile
+
+# ═══════════════════════════════════════════════════════════════
+# Image dex2oat: 8 потоков (boot image компилируется при OTA/first boot)
+# ═══════════════════════════════════════════════════════════════
 dalvik.vm.image-dex2oat-cpu-set=0,1,2,3,4,5,6,7
 dalvik.vm.image-dex2oat-filter=speed
 dalvik.vm.image-dex2oat-threads=8
+
+# ═══════════════════════════════════════════════════════════════
+# JIT + профилирование (экономит место на eMMC vs полная AOT)
+# ═══════════════════════════════════════════════════════════════
+dalvik.vm.usejit=true
+dalvik.vm.usejitprofiles=true
+dalvik.vm.jitinitialsize=64k
+dalvik.vm.jitmaxsize=2m
+dalvik.vm.jitthreshold=10000
+dalvik.vm.jitwarmupthreshold=1000
+dalvik.vm.jitosrthreshold=2
 
 # ═══════════════════════════════════════════════════════════════
 # Audio (System/Framework level)
@@ -51,12 +77,7 @@ ro.charger.enable_suspend=true
 # Graphics & Rendering (SurfaceFlinger / HWUI)
 # ═══════════════════════════════════════════════════════════════
 
-# SurfaceFlinger VDS & Composition
-debug.sf.enable_hwc_vds=0
-debug.sf.predict_hwc_composition_strategy=0
-debug.sf.disable_client_composition_cache=1
-
-# SurfaceFlinger Timing (60Hz optimized)
+# SurfaceFlinger Timing (60Hz optimized — 16.67ms per frame)
 debug.sf.use_phase_offsets_as_durations=1
 debug.sf.late.sf.duration=10500000
 debug.sf.late.app.duration=20500000
@@ -65,26 +86,41 @@ debug.sf.early.app.duration=16000000
 debug.sf.earlyGl.sf.duration=13500000
 debug.sf.earlyGl.app.duration=21000000
 
+# ═══════════════════════════════════════════════════════════════
+# Android 13+ frame rate threshold
+# ═══════════════════════════════════════════════════════════════
+debug.sf.frame_rate_multiple_threshold=60
+
+# ═══════════════════════════════════════════════════════════════
 # Blur (disabled for Adreno 5xx performance)
+# ═══════════════════════════════════════════════════════════════
 ro.sf.blurs_are_expensive=1
 ro.launcher.blur.appLaunch=0
 
-# Memory bandwidth optimization
-persist.sys.use_16bpp_alpha=1
-
-# Additional buffers shared between Camera and Video
-vidc.enc.dcvs.extra-buff-count=2
-
+# ═══════════════════════════════════════════════════════════════
 # HWC
+# ═══════════════════════════════════════════════════════════════
 persist.hwc.mdpcomp.enable=true
 persist.hwc.enable_vds=1
 persist.demo.hdmirotationlock=false
 
 # ═══════════════════════════════════════════════════════════════
+# SurfaceFlinger idle timers (быстрее отпускать ресурсы)
+# ═══════════════════════════════════════════════════════════════
+ro.surface_flinger.set_idle_timer_ms=80
+ro.surface_flinger.set_touch_timer_ms=200
+ro.surface_flinger.set_display_power_timer_ms=1000
+
+# ═══════════════════════════════════════════════════════════════
+# Буферы: 2 вместо 3 — экономия ~20MB GPU памяти на 1080p
+# ═══════════════════════════════════════════════════════════════
+ro.surface_flinger.max_frame_buffer_acquired_buffers=2
+
+# ═══════════════════════════════════════════════════════════════
 # Scroll & Fling
 # ═══════════════════════════════════════════════════════════════
 ro.min.fling_velocity=160
-ro.max.fling_velocity=20000
+ro.max.fling_velocity=8000
 
 # ═══════════════════════════════════════════════════════════════
 # GMS / Google
@@ -144,9 +180,14 @@ ro.nfc.port=I2C
 persist.backup.ntpServer="0.pool.ntp.org"
 
 # ═══════════════════════════════════════════════════════════════
-# Performance (System level)
+# Background service management (Android 13+)
 # ═══════════════════════════════════════════════════════════════
-ro.sys.fw.bg_apps_limit=48
+ro.sys.fw.bservice_limit=5
+ro.sys.fw.bservice_age=5000
+ro.sys.fw.empty_app_percent=50
+ro.sys.fw.trim_empty_percent=100
+ro.sys.fw.trim_cache_percent=100
+ro.sys.fw.trim_enable_memory=2147483648
 
 # ═══════════════════════════════════════════════════════════════
 # SSR
@@ -154,9 +195,15 @@ ro.sys.fw.bg_apps_limit=48
 persist.vendor.ssr.restart_level=ALL_ENABLE
 
 # ═══════════════════════════════════════════════════════════════
-# Storage / FUSE
+# Storage / FUSE / eMMC Optimization
 # ═══════════════════════════════════════════════════════════════
 persist.sys.fuse.passthrough.enable=true
+
+# Периодический TRIM для eMMC — предотвращает деградацию скорости записи
+persist.sys.fstrim.enable=true
+
+# Отключить I/O prefetch (на eMMC засоряет кэш ненужными данными)
+persist.sys.enable_iop=false
 
 # ═══════════════════════════════════════════════════════════════
 # Time
@@ -167,3 +214,9 @@ persist.timed.enable=true
 # Zygote
 # ═══════════════════════════════════════════════════════════════
 zygote.critical_window.minute=10
+
+# ═══════════════════════════════════════════════════════════════
+# Freeze Handler (Android 13+) — заморозка фоновых приложений
+# ═══════════════════════════════════════════════════════════════
+ro.config.fha_enable=true
+ro.sys.fw.use_trim_settings=true
