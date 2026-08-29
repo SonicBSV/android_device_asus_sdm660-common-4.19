@@ -423,6 +423,8 @@ DEVICE_PACKAGE_OVERLAYS += \
     $(COMMON_PATH)/overlay-lineage \
     $(COMMON_PATH)/overlay-translates
 
+PRODUCT_PACKAGES += com.asus.sdm660.frameworks.overlay
+
 PRODUCT_ENFORCE_RRO_TARGETS := *
 
 # ============================================================

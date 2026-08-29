@@ -166,18 +166,28 @@
     <bool name="config_autoPowerModeUseMotionSensor">false</bool>
     <bool name="config_autoPowerModePrefetchLocation">false</bool>
 
-    <bool name="config_dozeEnabled">false</bool>
-    <bool name="config_dozeAfterScreenOffByDefault">false</bool>
+    <!-- Doze: включаем для прослушивания уведомлений, но без постоянного горения экрана -->
+    <bool name="config_dozeEnabled">true</bool>
+    <bool name="config_dozeAfterScreenOffByDefault">true</bool>
+
+    <!-- AOD полностью выключен (IPS LCD — экономия батареи) -->
     <bool name="config_dozeAlwaysOnDisplayAvailable">false</bool>
     <bool name="config_dozeAlwaysOnEnabled">false</bool>
-    <bool name="config_displayBlanksAfterDoze">false</bool>
+    <bool name="config_displayBlanksAfterDoze">true</bool>
     <bool name="config_displayBrightnessBucketsInDoze">false</bool>
+
+    <!-- Пульсация экрана при уведомлениях: ВКЛ (экран загорится на 3-5 сек при SMS/звонке) -->
+    <bool name="config_dozePulseOnNotifications">true</bool>
+
+    <!-- Жесты движения в Doze: ВЫКЛ (экономия — не опрашиваем гироскоп/акселерометр в фоне) -->
     <bool name="config_dozePulsePickup">false</bool>
     <bool name="config_dozePickupGestureEnabled">false</bool>
 
     <bool name="config_powerDecoupleAutoSuspendModeFromDisplay">false</bool>
     <bool name="config_powerDecoupleInteractiveModeFromDisplay">false</bool>
-    <bool name="config_suspendWhenScreenOffDueToProximity">false</bool>
+
+    <!-- Глубокий сон при закрытом датчике у уха (экономия при звонках) -->
+    <bool name="config_suspendWhenScreenOffDueToProximity">true</bool>
 
     <bool name="config_dreamsSupported">false</bool>
     <bool name="config_flipToScreenOffEnabled">false</bool>
@@ -193,6 +203,14 @@
 
     <bool name="config_sustainedPerformanceModeSupported">false</bool>
 
+    <!-- Датчик приближения: опрос ТОЛЬКО при нажатии кнопки питания (не в фоне) -->
+    <bool name="config_proximityCheckOnWake">true</bool>
+    <integer name="config_proximityCheckOnWakeTimeoutByDefault">400</integer>
+
+    <!-- Фоновый опрос датчика в Doze: ВЫКЛ (экономия — датчик спит вместе с процессором) -->
+    <bool name="config_dozeProximitySensorEnabled">false</bool>
+
+    <string name="config_dozeComponent" translatable="false">com.android.systemui/com.android.systemui.doze.DozeService</string>
 
     <!-- =========================================================
          3. БАТАРЕЯ И ИНДИКАЦИЯ
@@ -345,11 +363,23 @@
 
     <bool name="config_hearing_aid_profile_supported">true</bool>
 
-    <bool name="config_intrusiveNotificationLed">true</bool>
     <color name="config_defaultNotificationColor">#FF00FF00</color>
 
     <bool name="config_enableHapticTextHandle">false</bool>
 
+    <!-- Включаем LED для уведомлений -->
+    <bool name="config_intrusiveNotificationLed">true</bool>
+
+    <!-- LED включён по умолчанию для всех уведомлений -->
+    <bool name="config_notificationsLedEnabledByDefault">true</bool>
+
+    <!-- Многоцветный LED -->
+    <bool name="config_multiColorNotificationLed">true</bool>
+
+    <!-- Цвет и тайминги LED при зарядке -->
+    <integer name="config_notificationsBatteryLEDARGB">0xFF00FF00</integer>
+    <integer name="config_notificationsBatteryLedOn">500</integer>
+    <integer name="config_notificationsBatteryLedOff">2000</integer>
 
     <!-- =========================================================
          7. ИНТЕРФЕЙС И НАВИГАЦИЯ
