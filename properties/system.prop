@@ -36,9 +36,11 @@ persist.audio.jack.event=1
 # ═══════════════════════════════════════════════════════════════
 # Bluetooth (System level)
 # ═══════════════════════════════════════════════════════════════
-persist.bluetooth.a2dp_aac.vbr_supported=true
 ro.bluetooth.request.master=true
 ro.bluetooth.remote.autopair=true
+
+# Отключение абсолютной громкости Bluetooth (решает проблему тихого звука)
+persist.bluetooth.disableabsolutevolume=true
 
 # ═══════════════════════════════════════════════════════════════
 # Charger
