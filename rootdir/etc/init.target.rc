@@ -13,8 +13,6 @@ on early-init
 
     wait /dev/msm-rng 2
 
-    # В Android 16/17 раздел /metadata обязателен на самых ранних этапах.
-    # Если у вас есть физический раздел metadata в fstab, tmpfs-костыль можно удалить.
     mount tmpfs tmpfs /metadata size=16m,mode=0771,uid=0,gid=1000
     mkdir /metadata/aconfig 0775 root system
     mkdir /metadata/vold 0700 root root
@@ -110,15 +108,11 @@ on property:vold.decrypt=trigger_restart_framework
 # ─────────────────────────────────────────────────────────────
 # SERVICES
 # ─────────────────────────────────────────────────────────────
-# Внимание: Ни один сервис не использует "writepid". 
-# Для управления планировщиком используются task_profiles (если необходимо).
-
 service vendor.per_mgr /vendor/bin/pm-service
     class core
     user system
     group system
     ioprio rt 4
-    # Вместо устаревшего writepid используем профиль производительности (cgroup v2)
     task_profiles ServiceCapacityNormal
 
 service vendor.per_proxy /vendor/bin/pm-proxy
@@ -132,7 +126,6 @@ service vendor.qseecomd /vendor/bin/qseecomd
     class core
     user root
     group root
-    # Важная служба, не должна душить процессор при запуске keymaster
     task_profiles ServiceCapacityHigh
 
 service vendor-sensor-sh /vendor/bin/init.qcom.sensors.sh
