@@ -25,6 +25,3 @@ allow vendor_init proc_sched:file { write open };
 
 # Доступ к /dev/msm-rng (это разрешено)
 allow vendor_init rng_device:chr_file { getattr read open };
-
-# УБРАНО: hw_random_device - запрещено neverallow в domain.te
-# allow vendor_init hw_random_device:chr_file { ... };

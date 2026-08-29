@@ -55,3 +55,5 @@ allow init configfs:dir w_dir_perms;
 
 allow init cgroup:file w_file_perms;
 allow init proc_sched:file rw_file_perms;
+
+allow init proc_tpd_gesture:file { open write };
