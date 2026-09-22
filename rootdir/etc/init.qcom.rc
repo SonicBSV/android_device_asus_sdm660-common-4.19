@@ -1,6 +1,6 @@
 # Copyright (c) 2009-2012, 2014-2021, The Linux Foundation. All rights reserved.
 #
-# ASUS X00TD / X01BD — init.qcom.rc (CGROUP V2 & UCLAMP)
+# ASUS X00TD / X01BD — init.qcom.rc (CGROUP V1 + UCLAMP)
 
 import /vendor/etc/init/hw/init.qcom.usb.rc
 import /vendor/etc/init/hw/init.target.rc
@@ -9,7 +9,6 @@ import /vendor/etc/init/hw/init.asus.X00TD.rc
 import /vendor/etc/init/hw/init.asus.X01BD.rc
 import /vendor/etc/init/hw/init.zram.rc
 import /vendor/etc/init/hw/init.uclamp.rc
-
 
 # ─────────────────────────────────────────────────────────────
 # early-init
@@ -54,162 +53,49 @@ on init
     chmod 0664 /dev/cpuset/top-app/cgroup.procs
     chmod 0664 /dev/cpuset/restricted/cgroup.procs
 
-    # 2. Настройка cgroup v2 в корне
+    # 2. Подгруппы cpuctl (cgroup v1)
+    mkdir /dev/cpuctl/top-app           0755 system system
+    mkdir /dev/cpuctl/foreground        0755 system system
+    mkdir /dev/cpuctl/foreground_window 0755 system system
+    mkdir /dev/cpuctl/background        0755 system system
+    mkdir /dev/cpuctl/system            0755 system system
+    mkdir /dev/cpuctl/system-background 0755 system system
+    mkdir /dev/cpuctl/rt                0755 system system
+    mkdir /dev/cpuctl/camera-daemon     0755 system system
+    mkdir /dev/cpuctl/nnapi-hal         0755 system system
+    mkdir /dev/cpuctl/dex2oat           0755 system system
+
+    chmod 0664 /dev/cpuctl/tasks
+    chmod 0664 /dev/cpuctl/top-app/tasks
+    chmod 0664 /dev/cpuctl/foreground/tasks
+    chmod 0664 /dev/cpuctl/foreground_window/tasks
+    chmod 0664 /dev/cpuctl/background/tasks
+    chmod 0664 /dev/cpuctl/system/tasks
+    chmod 0664 /dev/cpuctl/system-background/tasks
+    chmod 0664 /dev/cpuctl/rt/tasks
+    chmod 0664 /dev/cpuctl/camera-daemon/tasks
+    chmod 0664 /dev/cpuctl/nnapi-hal/tasks
+    chmod 0664 /dev/cpuctl/dex2oat/tasks
+
+    chmod 0664 /dev/cpuctl/cgroup.procs
+    chmod 0664 /dev/cpuctl/top-app/cgroup.procs
+    chmod 0664 /dev/cpuctl/foreground/cgroup.procs
+    chmod 0664 /dev/cpuctl/foreground_window/cgroup.procs
+    chmod 0664 /dev/cpuctl/background/cgroup.procs
+    chmod 0664 /dev/cpuctl/system/cgroup.procs
+    chmod 0664 /dev/cpuctl/system-background/cgroup.procs
+    chmod 0664 /dev/cpuctl/rt/cgroup.procs
+    chmod 0664 /dev/cpuctl/camera-daemon/cgroup.procs
+    chmod 0664 /dev/cpuctl/nnapi-hal/cgroup.procs
+    chmod 0664 /dev/cpuctl/dex2oat/cgroup.procs
+
+    chown system system /sys/fs/cgroup
+    chmod 0775 /sys/fs/cgroup
     chown system system /sys/fs/cgroup/cgroup.procs
     chmod 0664 /sys/fs/cgroup/cgroup.procs
-    chown system system /sys/fs/cgroup/cgroup.subtree_control
-    chmod 0664 /sys/fs/cgroup/cgroup.subtree_control
-
-    write /sys/fs/cgroup/cgroup.subtree_control "+cpu"
-
-    # 3. Все подгруппы cgroup v2 (полный набор для Android 16)
-    mkdir /sys/fs/cgroup/top-app           0755 system system
-    mkdir /sys/fs/cgroup/foreground        0755 system system
-    mkdir /sys/fs/cgroup/foreground_window 0755 system system
-    mkdir /sys/fs/cgroup/background        0755 system system
-    mkdir /sys/fs/cgroup/system            0755 system system
-    mkdir /sys/fs/cgroup/system-background 0755 system system
-    mkdir /sys/fs/cgroup/rt                0755 system system
-    mkdir /sys/fs/cgroup/camera-daemon     0755 system system
-    mkdir /sys/fs/cgroup/nnapi-hal         0755 system system
-    mkdir /sys/fs/cgroup/dex2oat           0755 system system
-
-    # Каскадный subtree_control
-    write /sys/fs/cgroup/top-app/cgroup.subtree_control "+cpu"
-    write /sys/fs/cgroup/foreground/cgroup.subtree_control "+cpu"
-    write /sys/fs/cgroup/foreground_window/cgroup.subtree_control "+cpu"
-    write /sys/fs/cgroup/background/cgroup.subtree_control "+cpu"
-    write /sys/fs/cgroup/system/cgroup.subtree_control "+cpu"
-    write /sys/fs/cgroup/system-background/cgroup.subtree_control "+cpu"
-    write /sys/fs/cgroup/rt/cgroup.subtree_control "+cpu"
-    write /sys/fs/cgroup/camera-daemon/cgroup.subtree_control "+cpu"
-    write /sys/fs/cgroup/nnapi-hal/cgroup.subtree_control "+cpu"
-    write /sys/fs/cgroup/dex2oat/cgroup.subtree_control "+cpu"
-
-    # Права на cgroup.procs (v2)
-    chown system system /sys/fs/cgroup/top-app/cgroup.procs
-    chown system system /sys/fs/cgroup/foreground/cgroup.procs
-    chown system system /sys/fs/cgroup/foreground_window/cgroup.procs
-    chown system system /sys/fs/cgroup/background/cgroup.procs
-    chown system system /sys/fs/cgroup/system/cgroup.procs
-    chown system system /sys/fs/cgroup/system-background/cgroup.procs
-    chown system system /sys/fs/cgroup/rt/cgroup.procs
-    chown system system /sys/fs/cgroup/camera-daemon/cgroup.procs
-    chown system system /sys/fs/cgroup/nnapi-hal/cgroup.procs
-    chown system system /sys/fs/cgroup/dex2oat/cgroup.procs
-
-    chmod 0664 /sys/fs/cgroup/top-app/cgroup.procs
-    chmod 0664 /sys/fs/cgroup/foreground/cgroup.procs
-    chmod 0664 /sys/fs/cgroup/foreground_window/cgroup.procs
-    chmod 0664 /sys/fs/cgroup/background/cgroup.procs
-    chmod 0664 /sys/fs/cgroup/system/cgroup.procs
-    chmod 0664 /sys/fs/cgroup/system-background/cgroup.procs
-    chmod 0664 /sys/fs/cgroup/rt/cgroup.procs
-    chmod 0664 /sys/fs/cgroup/camera-daemon/cgroup.procs
-    chmod 0664 /sys/fs/cgroup/nnapi-hal/cgroup.procs
-    chmod 0664 /sys/fs/cgroup/dex2oat/cgroup.procs
-
-    # Права на cpu.weight (v2)
-    chown system system /sys/fs/cgroup/top-app/cpu.weight
-    chown system system /sys/fs/cgroup/foreground/cpu.weight
-    chown system system /sys/fs/cgroup/foreground_window/cpu.weight
-    chown system system /sys/fs/cgroup/background/cpu.weight
-    chown system system /sys/fs/cgroup/system/cpu.weight
-    chown system system /sys/fs/cgroup/system-background/cpu.weight
-    chown system system /sys/fs/cgroup/rt/cpu.weight
-    chown system system /sys/fs/cgroup/camera-daemon/cpu.weight
-    chown system system /sys/fs/cgroup/nnapi-hal/cpu.weight
-    chown system system /sys/fs/cgroup/dex2oat/cpu.weight
-
-    chmod 0664 /sys/fs/cgroup/top-app/cpu.weight
-    chmod 0664 /sys/fs/cgroup/foreground/cpu.weight
-    chmod 0664 /sys/fs/cgroup/foreground_window/cpu.weight
-    chmod 0664 /sys/fs/cgroup/background/cpu.weight
-    chmod 0664 /sys/fs/cgroup/system/cpu.weight
-    chmod 0664 /sys/fs/cgroup/system-background/cpu.weight
-    chmod 0664 /sys/fs/cgroup/rt/cpu.weight
-    chmod 0664 /sys/fs/cgroup/camera-daemon/cpu.weight
-    chmod 0664 /sys/fs/cgroup/nnapi-hal/cpu.weight
-    chmod 0664 /sys/fs/cgroup/dex2oat/cpu.weight
-
-    # Права на uclamp (v2)
-    chown system system /sys/fs/cgroup/top-app/cpu.uclamp.min
-    chown system system /sys/fs/cgroup/top-app/cpu.uclamp.max
-    chown system system /sys/fs/cgroup/top-app/cpu.uclamp.latency_sensitive
-    chown system system /sys/fs/cgroup/foreground/cpu.uclamp.min
-    chown system system /sys/fs/cgroup/foreground/cpu.uclamp.max
-    chown system system /sys/fs/cgroup/foreground/cpu.uclamp.latency_sensitive
-    chown system system /sys/fs/cgroup/foreground_window/cpu.uclamp.min
-    chown system system /sys/fs/cgroup/foreground_window/cpu.uclamp.max
-    chown system system /sys/fs/cgroup/foreground_window/cpu.uclamp.latency_sensitive
-    chown system system /sys/fs/cgroup/background/cpu.uclamp.min
-    chown system system /sys/fs/cgroup/background/cpu.uclamp.max
-    chown system system /sys/fs/cgroup/background/cpu.uclamp.latency_sensitive
-    chown system system /sys/fs/cgroup/system/cpu.uclamp.min
-    chown system system /sys/fs/cgroup/system/cpu.uclamp.max
-    chown system system /sys/fs/cgroup/system/cpu.uclamp.latency_sensitive
-    chown system system /sys/fs/cgroup/system-background/cpu.uclamp.min
-    chown system system /sys/fs/cgroup/system-background/cpu.uclamp.max
-    chown system system /sys/fs/cgroup/system-background/cpu.uclamp.latency_sensitive
-    chown system system /sys/fs/cgroup/rt/cpu.uclamp.min
-    chown system system /sys/fs/cgroup/rt/cpu.uclamp.max
-    chown system system /sys/fs/cgroup/rt/cpu.uclamp.latency_sensitive
-    chown system system /sys/fs/cgroup/camera-daemon/cpu.uclamp.min
-    chown system system /sys/fs/cgroup/camera-daemon/cpu.uclamp.max
-    chown system system /sys/fs/cgroup/camera-daemon/cpu.uclamp.latency_sensitive
-    chown system system /sys/fs/cgroup/nnapi-hal/cpu.uclamp.min
-    chown system system /sys/fs/cgroup/nnapi-hal/cpu.uclamp.max
-    chown system system /sys/fs/cgroup/nnapi-hal/cpu.uclamp.latency_sensitive
-    chown system system /sys/fs/cgroup/dex2oat/cpu.uclamp.min
-    chown system system /sys/fs/cgroup/dex2oat/cpu.uclamp.max
-    chown system system /sys/fs/cgroup/dex2oat/cpu.uclamp.latency_sensitive
-
-    chmod 0664 /sys/fs/cgroup/top-app/cpu.uclamp.min
-    chmod 0664 /sys/fs/cgroup/top-app/cpu.uclamp.max
-    chmod 0664 /sys/fs/cgroup/top-app/cpu.uclamp.latency_sensitive
-    chmod 0664 /sys/fs/cgroup/foreground/cpu.uclamp.min
-    chmod 0664 /sys/fs/cgroup/foreground/cpu.uclamp.max
-    chmod 0664 /sys/fs/cgroup/foreground/cpu.uclamp.latency_sensitive
-    chmod 0664 /sys/fs/cgroup/foreground_window/cpu.uclamp.min
-    chmod 0664 /sys/fs/cgroup/foreground_window/cpu.uclamp.max
-    chmod 0664 /sys/fs/cgroup/foreground_window/cpu.uclamp.latency_sensitive
-    chmod 0664 /sys/fs/cgroup/background/cpu.uclamp.min
-    chmod 0664 /sys/fs/cgroup/background/cpu.uclamp.max
-    chmod 0664 /sys/fs/cgroup/background/cpu.uclamp.latency_sensitive
-    chmod 0664 /sys/fs/cgroup/system/cpu.uclamp.min
-    chmod 0664 /sys/fs/cgroup/system/cpu.uclamp.max
-    chmod 0664 /sys/fs/cgroup/system/cpu.uclamp.latency_sensitive
-    chmod 0664 /sys/fs/cgroup/system-background/cpu.uclamp.min
-    chmod 0664 /sys/fs/cgroup/system-background/cpu.uclamp.max
-    chmod 0664 /sys/fs/cgroup/system-background/cpu.uclamp.latency_sensitive
-    chmod 0664 /sys/fs/cgroup/rt/cpu.uclamp.min
-    chmod 0664 /sys/fs/cgroup/rt/cpu.uclamp.max
-    chmod 0664 /sys/fs/cgroup/rt/cpu.uclamp.latency_sensitive
-    chmod 0664 /sys/fs/cgroup/camera-daemon/cpu.uclamp.min
-    chmod 0664 /sys/fs/cgroup/camera-daemon/cpu.uclamp.max
-    chmod 0664 /sys/fs/cgroup/camera-daemon/cpu.uclamp.latency_sensitive
-    chmod 0664 /sys/fs/cgroup/nnapi-hal/cpu.uclamp.min
-    chmod 0664 /sys/fs/cgroup/nnapi-hal/cpu.uclamp.max
-    chmod 0664 /sys/fs/cgroup/nnapi-hal/cpu.uclamp.latency_sensitive
-    chmod 0664 /sys/fs/cgroup/dex2oat/cpu.uclamp.min
-    chmod 0664 /sys/fs/cgroup/dex2oat/cpu.uclamp.max
-    chmod 0664 /sys/fs/cgroup/dex2oat/cpu.uclamp.latency_sensitive
-
-    # Симлинки для старых HAL (rm перед symlink)
-    rm /dev/cpuctl/top-app
-    symlink /sys/fs/cgroup/top-app /dev/cpuctl/top-app
-    rm /dev/cpuctl/foreground
-    symlink /sys/fs/cgroup/foreground /dev/cpuctl/foreground
-    rm /dev/cpuctl/background
-    symlink /sys/fs/cgroup/background /dev/cpuctl/background
-    rm /dev/cpuctl/system-background
-    symlink /sys/fs/cgroup/system-background /dev/cpuctl/system-background
-    rm /dev/cpuctl/rt
-    symlink /sys/fs/cgroup/rt /dev/cpuctl/rt
 
     symlink /mnt/vendor/persist /persist
 
-    # WPSS
     write /sys/kernel/icnss/wpss_boot 1
     write /sys/power/mem_sleep deep
 
@@ -286,14 +172,20 @@ on boot
     chown bluetooth net_bt /sys/class/rfkill/rfkill0/device/extldo
     chmod 0660 /sys/class/rfkill/rfkill0/device/extldo
 
-    # Audio
+    chown system system /sys/class/qcom-haptics/duration
+    chown system system /sys/class/qcom-haptics/activate
+    chown system system /sys/class/qcom-haptics/primitive
+    chown system system /sys/class/qcom-haptics/primitive_duration
+    chown system system /sys/class/qcom-haptics/state
+    chmod 0660 /sys/class/qcom-haptics/duration
+    chmod 0660 /sys/class/qcom-haptics/activate
+    chmod 0660 /sys/class/qcom-haptics/primitive
+
     chown media audio /sys/kernel/snd_card/card_state
 
-    # Radio QMUX socket
     mkdir /dev/socket/qmux_radio 0770 radio radio
     chmod 2770 /dev/socket/qmux_radio
 
-    # Persist directories
     mkdir /persist/drm 0770 system system
     mkdir /persist/bluetooth 0770 bluetooth bluetooth
     mkdir /persist/misc 0770 system system
@@ -310,7 +202,6 @@ on boot
     mkdir /mnt/vendor/persist/iar_db    0770 system system
     mkdir /mnt/vendor/spunvm            0770 system system
 
-    # Network
     setprop wifi.interface wlan0
     setprop ro.telephony.call_ring.multiple false
     chmod 0755 /system/bin/ip
@@ -320,12 +211,10 @@ on boot
 
     chown system system /sys/module/ccid_bridge/parameters/bulk_msg_timeout
 
-    # Display / media persist
     mkdir /mnt/vendor/persist/display    0770 system graphics
     mkdir /mnt/vendor/persist/vpp        0770 media media
     mkdir /mnt/vendor/persist/hvdcp_opti 0770 root system
 
-    # Camera / WiFi / USB
     setprop persist.camera.gyro.disable 0
     chown wifi wifi /sys/module/wlan/parameters/fwpath
     setprop vendor.usb.rndis.func.name rndis_bam
@@ -338,6 +227,9 @@ on boot
 # post-fs-data
 # ─────────────────────────────────────────────────────────────
 on post-fs-data
+    mkdir /dev/memcg/apps 0755 system system
+    chown system system /dev/memcg/apps
+    
     chown system system /sys/fs/cgroup
     chmod 0775 /sys/fs/cgroup
     chown system system /sys/fs/cgroup/cgroup.procs
@@ -357,7 +249,6 @@ on post-fs-data
     mkdir /data/vendor/vpp             0770 media media
     mkdir /data/vendor/tui             0700 system drmrpc
 
-    # Vibrator
     chown system system /sys/class/leds/vibrator/activate
     chown system system /sys/class/leds/vibrator/duration
     chown system system /sys/class/leds/vibrator/state
@@ -367,7 +258,6 @@ on post-fs-data
     chmod 0660 /sys/class/leds/vibrator/state
     chmod 0660 /sys/class/leds/vibrator/vmax_mv
 
-    # WiFi directories
     mkdir /data/vendor/wifi                0770 wifi wifi
     mkdir /data/vendor/wifi/sockets        0770 wifi wifi
     mkdir /data/vendor/wifi/hostapd        0770 wifi wifi
@@ -378,28 +268,23 @@ on post-fs-data
     mkdir /data/vendor/connectivity        0771 radio radio
     chown radio radio /data/vendor/connectivity
 
-    # Audio
     mkdir /data/vendor/audio                 0770 audio audio
     mkdir /data/vendor/audio/acdbdata        0770 media audio
     mkdir /data/vendor/audio/acdbdata/delta  0770 media audio
 
-    # Radio
     mkdir /data/vendor/radio         0770 system radio
     rm /data/vendor/radio/shmbus
     mkdir /data/vendor/modem_config  0570 radio root
 
-    # Persist chown
     chown root system /persist
     chmod 0771 /persist
     chown system system /persist/WCNSS_qcom_wlan_nv.bin
 
-    # SD card polling
     chmod 0664 /sys/devices/platform/msm_sdcc.1/polling
     chmod 0664 /sys/devices/platform/msm_sdcc.2/polling
     chown system system /sys/devices/platform/msm_sdcc.1/polling
     chown system system /sys/devices/platform/msm_sdcc.2/polling
 
-    # GPS / Location
     mkdir /data/vendor/location        0770 gps gps
     mkdir /data/vendor/location/mq     0770 gps gps
     mkdir /data/vendor/location/xtwifi 0770 gps gps
@@ -409,18 +294,15 @@ on post-fs-data
     mkdir /dev/socket/location/ehub    0770 gps gps
     mkdir /dev/socket/location/dgnss   0770 gps gps
 
-    # WiFi HAL socket
     mkdir /dev/socket/wifihal 0770 wifi wifi
     chmod 2770 /dev/socket/wifihal
 
-    # Time / Secure / FM
     mkdir /data/vendor/time           0700 system system
     mkdir /data/vendor/secure_element 0777 system system
     mkdir /data/vendor/nfc            0770 nfc nfc
     mkdir /data/vendor/fm             0770 system system
     chmod 0770 /data/vendor/fm
 
-    # Radio database
     write /data/vendor/radio/copy_complete 0
     chown radio radio /data/vendor/radio/copy_complete
     chmod 0660 /data/vendor/radio/copy_complete
@@ -437,11 +319,9 @@ on post-fs-data
     chown radio radio /data/vendor/radio/db_check_done
     chmod 0660 /data/vendor/radio/db_check_done
 
-    # Swap
     mkdir /data/vendor/swap 0770 root system
     chmod 2770 /data/vendor/swap
 
-    # eMMC + dm I/O tuning
     write /sys/block/mmcblk0/queue/rotational 0
     write /sys/block/mmcblk0/queue/iostats 0
     write /sys/block/mmcblk0/queue/add_random 0
@@ -474,7 +354,6 @@ on post-fs-data
 # ─────────────────────────────────────────────────────────────
 on property:sys.boot_completed=1
     write /dev/kmsg "Boot completed"
-
     start vendor.qcom-post-boot
 
     write /sys/block/mmcblk0/queue/read_ahead_kb 128

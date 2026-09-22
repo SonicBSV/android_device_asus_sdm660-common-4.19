@@ -8,10 +8,12 @@
 /dev/block/by-name/system                                               /system                ext4   ro                                                                                               wait,first_stage_mount
 /dev/block/by-name/vendor                                               /vendor                ext4   ro                                                                                               wait,first_stage_mount
 
+# Metadata partition (КРИТИЧНО: до /data!)
+/dev/block/bootdevice/by-name/logdump            /metadata              ext4   nosuid,nodev,noatime,discard                                                            wait,formattable,first_stage_mount,check
+
 # Userdata
 /dev/block/bootdevice/by-name/userdata           /data               ext4    nosuid,nodev,barrier=1,noauto_da_alloc,discard,noatime,lazytime                       latemount,wait,check,formattable,quota,fileencryption=aes-256-xts:aes-256-cts:v1+emmc_optimized,reservedsize=128M,fsverity
 /dev/block/bootdevice/by-name/userdata           /data               f2fs    nosuid,nodev,noatime,discard,background_gc=off,fsync_mode=nobarrier,lazytime         latemount,wait,check,formattable,quota,fileencryption=aes-256-xts:aes-256-cts:v1+emmc_optimized,reservedsize=128M,fsverity
-
 
 # External storage
 /devices/platform/soc/c084000.sdhci/mmc_host*    auto                auto    defaults                                                                                wait,voldmanaged=sdcard1:auto

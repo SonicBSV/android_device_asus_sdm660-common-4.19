@@ -68,6 +68,17 @@ LOCAL_MODULE_PATH  := $(TARGET_RAMDISK_OUT)
 include $(BUILD_PREBUILT)
 
 include $(CLEAR_VARS)
+LOCAL_MODULE       := init.metadata.rc
+LOCAL_MODULE_TAGS  := optional
+LOCAL_MODULE_CLASS := ETC
+LOCAL_SRC_FILES    := etc/init.metadata.rc
+LOCAL_MODULE_PATH  := $(TARGET_OUT_SYSTEM_EXT)/etc/init  # ← system_ext!
+include $(BUILD_PREBUILT)
+
+# ─────────────────────────────────────────────────────────────
+# Vendor init scripts (VENDOR - vendor_init context)
+# ─────────────────────────────────────────────────────────────
+include $(CLEAR_VARS)
 LOCAL_MODULE       := init.asus.sdm660-common.rc
 LOCAL_MODULE_TAGS  := optional
 LOCAL_MODULE_CLASS := ETC

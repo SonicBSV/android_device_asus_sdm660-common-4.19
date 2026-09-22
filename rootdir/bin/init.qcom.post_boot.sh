@@ -1,7 +1,7 @@
 #!/vendor/bin/sh
 
 # ═══════════════════════════════════════════════════════════════════════════
-# init.qcom.post_boot.sh for SDM660/SDM636 on Kernel 4.19 (EAS + UCLAMP + CGROUP V2)
+# init.qcom.post_boot.sh for SDM660/SDM636 on Kernel 4.19 (EAS + UCLAMP + CGROUP V1)
 # ═══════════════════════════════════════════════════════════════════════════
 
 LOGTAG="post_boot_sdm660"
@@ -168,7 +168,8 @@ configure_bus_dcvs() {
 # 6. I/O TUNING — оптимизировано для eMMC
 # ═══════════════════════════════════════════════════════════════════════════
 configure_storage_io() {
-    if [ -b /dev/block/mmcblk0 ] || [ -d /sys/block/mmcblk0 ]; then
+    # Проверяем только путь в sysfs (не трогая /dev/block, чтобы не триггерить SELinux)
+    if [ -d /sys/block/mmcblk0 ]; then
         write_str /sys/block/mmcblk0/queue/scheduler bfq
         write /sys/block/mmcblk0/queue/read_ahead_kb 128
         write /sys/block/mmcblk0/queue/iosched/slice_idle 0
@@ -178,7 +179,7 @@ configure_storage_io() {
         write /sys/block/mmcblk0/queue/nr_requests 128
     fi
 
-    if [ -b /dev/block/mmcblk1 ] || [ -d /sys/block/mmcblk1 ]; then
+    if [ -d /sys/block/mmcblk1 ]; then
         write_str /sys/block/mmcblk1/queue/scheduler bfq
         write /sys/block/mmcblk1/queue/read_ahead_kb 128
         write /sys/block/mmcblk1/queue/iosched/slice_idle 0
@@ -218,7 +219,7 @@ main() {
 
     case "$target" in
         "sdm660" | "sdm636")
-            log -t "$LOGTAG" -p i "Starting post_boot (cgroup v2) for platform: $target"
+            log -t "$LOGTAG" -p i "Starting post_boot (cgroup v1) for platform: $target"
 
             write /proc/irq/default_smp_affinity ff
 

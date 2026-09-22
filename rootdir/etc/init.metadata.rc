@@ -1,0 +1,15 @@
+# Metadata initialization for Android 13+
+
+on post-fs
+    mkdir /metadata/vold 0700 root root
+    mkdir /metadata/apex 0771 system system
+    mkdir /metadata/bootstat 0771 system system
+    mkdir /metadata/gsi 0771 system system
+    mkdir /metadata/ota 0771 system system
+    mkdir /metadata/staged_install 0771 system system
+    restorecon_recursive /metadata
+    write /metadata/vold/metadata_encryption "initialized"
+    chmod 0600 /metadata/vold/metadata_encryption
+    chown root root /metadata/vold/metadata_encryption
+    chown root system /metadata
+    chmod 0771 /metadata

@@ -584,6 +584,7 @@ PRODUCT_PACKAGES += \
     init.qcom.rc \
     init.qcom.usb.rc \
     init.recovery.qcom.rc \
+    init.metadata.rc \
     init.target.rc \
     init.uclamp.rc \
     init.zram.rc \
