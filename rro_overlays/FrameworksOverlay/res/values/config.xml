@@ -10,29 +10,26 @@
     <bool name="config_supportsSeamlessRefreshRateSwitching">false</bool>
 
     <bool name="config_automatic_brightness_available">true</bool>
-    <bool name="config_skipScreenOnBrightnessRamp">false</bool>
+    <bool name="config_skipScreenOnBrightnessRamp">true</bool>
     <bool name="config_autoBrightnessResetAmbientLuxAfterWarmUp">true</bool>
     <bool name="config_allowAutoBrightnessWhileDozing">false</bool>
 
-    <!-- Скорость изменения яркости (Ramp Rates): 
-         Fast (180) - для ручной регулировки. 
-         Slow (12) - для автоматической. Яркость будет перетекать плавно и незаметно для глаз. -->
+    <!-- Скорость изменения яркости -->
     <integer name="config_brightness_ramp_rate_fast">180</integer>
     <integer name="config_brightness_ramp_rate_slow">12</integer>
 
-    <!-- Float-параметры скорости изменения nits (критично для Android 15/16/17) -->
     <item name="config_brightnessRampRateFast" format="float" type="dimen">180.0</item>
     <item name="config_brightnessRampRateSlow" format="float" type="dimen">12.0</item>
 
     <fraction name="config_autoBrightnessAdjustmentMaxGamma">200%</fraction>
     <integer name="config_autoBrightnessShortTermModelTimeout">300000</integer>
 
-    <!-- Время задержки перед изменением яркости (Debounce в мс):
+    <!-- Задержки автояркости:
          Осветление: 1.5 сек (быстрая реакция на свет).
-         Затемнение: 6.0 сек (защита от случайных теней от пальцев/головы). -->
+         Затемнение: 6.0 сек (защита от случайных теней). -->
     <integer name="config_autoBrightnessBrighteningLightDebounce">1500</integer>
     <integer name="config_autoBrightnessDarkeningLightDebounce">6000</integer>
-    
+
     <integer name="config_autoBrightnessInitialLightSensorRate">-1</integer>
     <integer name="config_autoBrightnessLightSensorRate">250</integer>
     <integer name="config_lightSensorWarmupTime">200</integer>
@@ -47,7 +44,7 @@
         <item>450.0</item>
     </array>
 
-    <!-- Шкала Lux для автояркости (плавные логарифмические шаги) -->
+    <!-- Шкала Lux для автояркости -->
     <integer-array name="config_autoBrightnessLevels">
         <item>5</item>
         <item>20</item>
@@ -60,9 +57,9 @@
         <item>7000</item>
     </integer-array>
 
-    <!-- Соответствующие значения nits для экрана (для LCD IPS NT36672) -->
+    <!-- Значения nits для IPS NT36672 -->
     <array name="config_autoBrightnessDisplayValuesNits">
-        <item>3.5</item>   <!-- Чуть приподняли минимум для читаемости в полной темноте -->
+        <item>3.5</item>
         <item>7.0</item>
         <item>15.0</item>
         <item>28.0</item>
@@ -71,7 +68,7 @@
         <item>145.0</item>
         <item>225.0</item>
         <item>330.0</item>
-        <item>450.0</item>  <!-- Максимум панели -->
+        <item>450.0</item>
     </array>
 
     <integer-array name="config_autoBrightnessLevelsIdle">
@@ -113,7 +110,7 @@
     <item name="config_screenBrightnessDozeFloat" format="float" type="dimen">0.067</item>
     <item name="config_screenBrightnessMinimumDimAmountFloat" format="float" type="dimen">0.04</item>
 
-    <!-- Пороги переключения люкс (Hysteresis Levels) -->
+    <!-- Пороги гистерезиса автояркости -->
     <integer-array name="config_ambientThresholdLevels">
         <item>2</item>
         <item>10</item>
@@ -123,24 +120,20 @@
         <item>1000</item>
     </integer-array>
 
-    <!-- ГИСТЕРЕЗИС НА ОСВЕТЛЕНИЕ (Brightening Thresholds в тысячных долях):
-         Например, <item>1000</item> означает, что уровень света должен вырасти на 100%, 
-         чтобы экран стал ярче. Это ПОЛНОСТЬЮ убирает нервные дерганья экрана от мелких бликов. -->
+    <!-- Гистерезис осветления: защита от нервных дёрганий экрана -->
     <integer-array name="config_ambientBrighteningThresholds">
-        <item>1000</item> <!-- 100% прироста нужно при свете < 2 lux -->
-        <item>800</item>  <!-- 80% прироста при свете < 10 lux -->
-        <item>500</item>  <!-- 50% прироста при свете < 50 lux -->
-        <item>400</item>  <!-- 40% прироста при свете < 100 lux -->
-        <item>350</item>  <!-- 35% прироста при свете < 500 lux -->
-        <item>300</item>  <!-- 30% прироста при свете < 1000 lux -->
-        <item>250</item>  <!-- 25% прироста при ярком свете > 1000 lux -->
+        <item>1000</item>
+        <item>800</item>
+        <item>500</item>
+        <item>400</item>
+        <item>350</item>
+        <item>300</item>
+        <item>250</item>
     </integer-array>
 
-    <!-- ГИСТЕРЕЗИС НА ЗАТЕМНЕНИЕ (Darkening Thresholds):
-         Определяет, насколько процентов свет должен упасть, чтобы экран стал тусклее. 
-         Защищает от ложных затемнений при проносе пальца мимо датчика. -->
+    <!-- Гистерезис затемнения: защита от ложных затемнений -->
     <integer-array name="config_ambientDarkeningThresholds">
-        <item>800</item>  <!-- Требуется падение на 80% при низком свете -->
+        <item>800</item>
         <item>800</item>
         <item>500</item>
         <item>400</item>
@@ -162,31 +155,35 @@
     <bool name="config_lidControlsSleep">false</bool>
     <bool name="config_unplugTurnsOnScreen">true</bool>
 
-    <bool name="config_enableAutoPowerModes">false</bool>
-    <bool name="config_autoPowerModeUseMotionSensor">false</bool>
-    <bool name="config_autoPowerModePrefetchLocation">false</bool>
-
-    <!-- Doze: включаем для прослушивания уведомлений, но без постоянного горения экрана -->
+    <!-- Doze: включён только для прослушивания уведомлений -->
     <bool name="config_dozeEnabled">true</bool>
-    <bool name="config_dozeAfterScreenOffByDefault">true</bool>
 
-    <!-- AOD полностью выключен (IPS LCD — экономия батареи) -->
+    <!-- ИСПРАВЛЕНО: false - не гасим экран сразу после выключения -->
+    <bool name="config_dozeAfterScreenOffByDefault">false</bool>
+
+    <!-- AOD выключен для IPS LCD -->
     <bool name="config_dozeAlwaysOnDisplayAvailable">false</bool>
     <bool name="config_dozeAlwaysOnEnabled">false</bool>
-    <bool name="config_displayBlanksAfterDoze">true</bool>
-    <bool name="config_displayBrightnessBucketsInDoze">false</bool>
 
-    <!-- Пульсация экрана при уведомлениях: ВКЛ (экран загорится на 3-5 сек при SMS/звонке) -->
+    <!-- Пульсация экрана при уведомлениях: ВКЛ -->
     <bool name="config_dozePulseOnNotifications">true</bool>
 
-    <!-- Жесты движения в Doze: ВЫКЛ (экономия — не опрашиваем гироскоп/акселерометр в фоне) -->
-    <bool name="config_dozePulsePickup">false</bool>
-    <bool name="config_dozePickupGestureEnabled">false</bool>
+    <!-- ИСПРАВЛЕНО: убраны config_dozePulsePickup и
+         config_dozePickupGestureEnabled - пусть система решает -->
+
+    <!-- ИСПРАВЛЕНО: убран config_displayBlanksAfterDoze -
+         не гасим экран после Doze -->
+
+    <!-- ИСПРАВЛЕНО: убран config_enableAutoPowerModes -
+         не ломаем доставку уведомлений -->
+
+    <!-- ИСПРАВЛЕНО: убран config_dozeProximitySensorEnabled -
+         не даём датчику гасить экран -->
 
     <bool name="config_powerDecoupleAutoSuspendModeFromDisplay">false</bool>
     <bool name="config_powerDecoupleInteractiveModeFromDisplay">false</bool>
 
-    <!-- Глубокий сон при закрытом датчике у уха (экономия при звонках) -->
+    <!-- Глубокий сон при звонке (датчик у уха) -->
     <bool name="config_suspendWhenScreenOffDueToProximity">true</bool>
 
     <bool name="config_dreamsSupported">false</bool>
@@ -203,14 +200,10 @@
 
     <bool name="config_sustainedPerformanceModeSupported">false</bool>
 
-    <!-- Датчик приближения: опрос ТОЛЬКО при нажатии кнопки питания (не в фоне) -->
-    <bool name="config_proximityCheckOnWake">true</bool>
-    <integer name="config_proximityCheckOnWakeTimeoutByDefault">400</integer>
+    <string name="config_dozeComponent" translatable="false">
+        com.android.systemui/com.android.systemui.doze.DozeService
+    </string>
 
-    <!-- Фоновый опрос датчика в Doze: ВЫКЛ (экономия — датчик спит вместе с процессором) -->
-    <bool name="config_dozeProximitySensorEnabled">false</bool>
-
-    <string name="config_dozeComponent" translatable="false">com.android.systemui/com.android.systemui.doze.DozeService</string>
 
     <!-- =========================================================
          3. БАТАРЕЯ И ИНДИКАЦИЯ
@@ -367,19 +360,16 @@
 
     <bool name="config_enableHapticTextHandle">false</bool>
 
-    <!-- Включаем LED для уведомлений -->
+    <!-- LED уведомлений -->
     <bool name="config_intrusiveNotificationLed">true</bool>
-
-    <!-- LED включён по умолчанию для всех уведомлений -->
     <bool name="config_notificationsLedEnabledByDefault">true</bool>
-
-    <!-- Многоцветный LED -->
     <bool name="config_multiColorNotificationLed">true</bool>
 
     <!-- Цвет и тайминги LED при зарядке -->
     <integer name="config_notificationsBatteryLEDARGB">0xFF00FF00</integer>
     <integer name="config_notificationsBatteryLedOn">500</integer>
     <integer name="config_notificationsBatteryLedOff">2000</integer>
+
 
     <!-- =========================================================
          7. ИНТЕРФЕЙС И НАВИГАЦИЯ
@@ -407,6 +397,8 @@
     <integer name="config_multiuserMaximumUsers">4</integer>
     <bool name="config_enableMultiUserUI">true</bool>
 
-    <string name="config_defaultAutofillService" translatable="false">com.google.android.gms/.autofill.service.AutofillService</string>
+    <string name="config_defaultAutofillService" translatable="false">
+        com.google.android.gms/.autofill.service.AutofillService
+    </string>
 
 </resources>
