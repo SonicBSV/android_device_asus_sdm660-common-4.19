@@ -1,9 +1,9 @@
 {
   "Attributes": [
     {
-      "Name": "CPUWeight",
+      "Name": "CPUShares",
       "Controller": "cpu",
-      "File": "cpu.weight"
+      "File": "cpu.shares"
     }
   ],
   "Profiles": [
