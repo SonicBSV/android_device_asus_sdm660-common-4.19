@@ -1,0 +1,7 @@
+# Разрешить kdevtmpfs работать с devtmpfs
+allow kernel device:dir { write add_name remove_name };
+allow kernel device:chr_file { create setattr unlink getattr };
+allow kernel self:capability mknod;
+
+# Разрешить работу с подкаталогами устройств (snd и др.)
+allow kernel device:dir { write add_name remove_name };

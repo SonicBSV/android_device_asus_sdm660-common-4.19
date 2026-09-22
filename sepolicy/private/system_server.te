@@ -1,0 +1,5 @@
+# 1. Разрешаем создавать папки для процессов (dir: create, write, add_name, setattr и т.д.)
+allow system_server cgroup:dir create_dir_perms;
+
+# 2. Разрешаем читать, писать и менять владельца (chown -> setattr) для файлов cgroup
+allow system_server cgroup:file { rw_file_perms setattr };

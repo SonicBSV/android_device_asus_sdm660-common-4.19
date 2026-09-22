@@ -79,3 +79,8 @@
 
 # perfd
 /dev/socket/perfd    u:object_r:mpctl_socket:s0
+
+/sys/class/qcom-haptics(/.*)?    u:object_r:sysfs_haptics:s0
+
+# Metadata partition contexts
+/dev/block/platform/soc/c0c4000\.sdhci/by-name/logdump    u:object_r:metadata_block_device:s0

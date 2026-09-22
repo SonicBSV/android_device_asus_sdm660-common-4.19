@@ -1,0 +1,41 @@
+# Metadata partition policies
+# ВСЕ операции ТОЛЬКО в init контексте (u:r:init:s0)
+
+# Allow init to work with metadata
+allow init metadata_block_device:blk_file rw_file_perms;
+allow init metadata_file:dir { create_dir_perms mounton };
+allow init metadata_file:filesystem { mount unmount relabelfrom relabelto };
+allow init metadata_file:file create_file_perms;
+allow init vold_metadata_file:dir create_dir_perms;
+allow init vold_metadata_file:file create_file_perms;
+allow init apex_metadata_file:dir create_dir_perms;
+allow init gsi_metadata_file:dir create_dir_perms;
+allow init ota_metadata_file:dir create_dir_perms;
+
+# Allow vold to access metadata
+allow vold metadata_file:dir create_dir_perms;
+allow vold metadata_file:file create_file_perms;
+allow vold vold_metadata_file:dir create_dir_perms;
+allow vold vold_metadata_file:file create_file_perms;
+
+# Allow system_server to access metadata
+allow system_server metadata_file:dir create_dir_perms;
+allow system_server metadata_file:file create_file_perms;
+
+# Allow apexd to access metadata/apex
+allow apexd metadata_file:dir r_dir_perms;
+allow apexd metadata_file:file r_file_perms;
+allow apexd apex_metadata_file:dir create_dir_perms;
+allow apexd apex_metadata_file:file create_file_perms;
+
+# Allow installd for staged installs
+allow installd metadata_file:dir create_dir_perms;
+allow installd metadata_file:file create_file_perms;
+
+# Allow update_engine for OTA
+allow update_engine metadata_file:dir rw_dir_perms;
+allow update_engine metadata_file:file create_file_perms;
+
+# Allow bootstat
+allow bootstat metadata_file:dir rw_dir_perms;
+allow bootstat metadata_file:file create_file_perms;
