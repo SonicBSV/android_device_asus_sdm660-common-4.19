@@ -69,6 +69,25 @@ ro.bluetooth.remote.autopair=true
 persist.bluetooth.disableabsolutevolume=true
 
 # ═══════════════════════════════════════════════════════════════
+# Camera
+# ═══════════════════════════════════════════════════════════════
+persist.vendor.camera.rtb.enable=1
+#EIS Enable
+#persist.vendor.camera.eis.enable=1
+persist.vendor.camera.is_type=5
+vendor.debug.camera.prop_dis=1
+persist.vendor.camera.aec.sync=1
+#disable UBWC for camera
+persist.vendor.camera.preview.ubwc=0
+# Additional buffers shared between Camera and Video
+vidc.enc.dcvs.extra-buff-count=2
+# system property determining camera HAL to be used for a Video call
+#
+# 1 is camera1
+# 2 or anything else is camera2
+persist.radio.VT_CAM_INTERFACE=2
+
+# ═══════════════════════════════════════════════════════════════
 # Charger
 # ═══════════════════════════════════════════════════════════════
 ro.charger.enable_suspend=true
