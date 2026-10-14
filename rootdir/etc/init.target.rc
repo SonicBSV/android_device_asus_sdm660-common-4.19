@@ -1,8 +1,8 @@
 # Copyright (c) 2013-2018, 2020, 2021 The Linux Foundation. All rights reserved.
 #
 # ASUS X00TD / X01BD — init.target.rc
-# Kernel 4.19, Android 16/17, SDM660/SDM636
-# Tuned for FBE v1 + CGROUP V2
+# Kernel 4.19, Android 13/14 (crDroid)
+# Tuned for FBE v1 + ROLLBACK TO CGROUP V1
 
 # ─────────────────────────────────────────────────────────────
 # early-init
@@ -13,11 +13,6 @@ on early-init
 
     wait /dev/msm-rng 2
 
-    mount tmpfs tmpfs /metadata size=16m,mode=0771,uid=0,gid=1000
-    mkdir /metadata/aconfig 0775 root system
-    mkdir /metadata/vold 0700 root root
-    restorecon_recursive /metadata
-
     # Отключаем легаси-термал ядра (управление передается Userspace Thermal HAL)
     write /sys/module/msm_thermal/parameters/enabled N
 
@@ -26,6 +21,7 @@ on early-init
 # fs
 # ─────────────────────────────────────────────────────────────
 on fs
+    # Ждем появления block device
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
 

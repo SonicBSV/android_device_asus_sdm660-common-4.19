@@ -1,7 +1,7 @@
 #!/vendor/bin/sh
 
 # ═══════════════════════════════════════════════════════════════════════════
-# init.qcom.post_boot.sh for SDM660/SDM636 on Kernel 4.19 (EAS + UCLAMP + CGROUP V2)
+# init.qcom.post_boot.sh for SDM660/SDM636 on Kernel 4.19 (EAS + UCLAMP + CGROUP V1)
 # ═══════════════════════════════════════════════════════════════════════════
 
 LOGTAG="post_boot_sdm660"
@@ -23,7 +23,7 @@ last_freq() {
 }
 
 # ═══════════════════════════════════════════════════════════════════════════
-# 1. CPU GOVERNOR — SCHEDUTIL
+# 1. CPU GOVERNOR — SCHEDUTIL (Optimized, IOWait boost disabled)
 # ═══════════════════════════════════════════════════════════════════════════
 configure_cpu_governor() {
     cpu0_hwmax="$(read_one /sys/devices/system/cpu/cpufreq/policy0/cpuinfo_max_freq)"
@@ -49,14 +49,16 @@ configure_cpu_governor() {
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq "$cpu0_hwmax"
     write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 500
     write /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us 20000
-    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/iowait_boost_enable 1
+    # Отключаем разгон процессора от дисковой активности на малых ядрах (убирает жор mmc)
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/iowait_boost_enable 0
 
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_governor schedutil
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq "$cpu4_hwmin"
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq "$cpu4_hwmax"
     write /sys/devices/system/cpu/cpufreq/policy4/schedutil/up_rate_limit_us 500
     write /sys/devices/system/cpu/cpufreq/policy4/schedutil/down_rate_limit_us 40000
-    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/iowait_boost_enable 1
+    # Отключаем разгон процессора от дисковой активности на больших ядрах
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/iowait_boost_enable 0
 
     for cpu in /sys/devices/system/cpu/cpu[0-7]; do
         if [ -f "$cpu/online" ]; then
@@ -218,7 +220,7 @@ main() {
 
     case "$target" in
         "sdm660" | "sdm636")
-            log -t "$LOGTAG" -p i "Starting post_boot (cgroup v2) for platform: $target"
+            log -t "$LOGTAG" -p i "Starting post_boot (cgroup v1) for platform: $target"
 
             write /proc/irq/default_smp_affinity ff
 
@@ -230,6 +232,7 @@ main() {
             configure_bus_dcvs
             configure_storage_io
 
+            # Принудительно отключаем глобальный sched_boost для экономии батареи
             write /proc/sys/kernel/sched_boost 0
 
             write /sys/kernel/boot_cdsp/boot 1
