@@ -97,8 +97,10 @@ PRODUCT_PACKAGES += \
     libhdmiedid \
     libhfp \
     libsndmonitor \
-    libspkrprot \
-    libssrec
+    libspkrprot
+#    libssrec
+
+TARGET_USES_AOSP_FOR_AUDIO := true
 
 # Аудио — конфигурационные файлы устройства
 PRODUCT_COPY_FILES += \
@@ -468,6 +470,8 @@ DEVICE_PACKAGE_OVERLAYS += \
     $(LOCAL_PATH)/overlay-lineage \
     $(LOCAL_PATH)/overlay-translates
 
+PRODUCT_PACKAGES += com.asus.sdm660.frameworks.overlay
+
 PRODUCT_ENFORCE_RRO_TARGETS := *
 
 PRODUCT_PACKAGES += \
@@ -619,6 +623,7 @@ PRODUCT_PACKAGES += \
     init.qcom.rc \
     init.qcom.usb.rc \
     init.recovery.qcom.rc \
+    init.metadata.rc \
     init.target.rc \
     init.uclamp.rc \
     init.zram.rc \
@@ -690,7 +695,8 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/google/pixel \
     device/asus/sdm660-common/power-libperfmgr \
     hardware/qcom-caf/common/libqti-perfd-client \
-    vendor/qcom/opensource/usb/etc
+    vendor/qcom/opensource/usb/etc \
+    kernel/asus/sdm660
 
 # ============================================================
 # Телефония

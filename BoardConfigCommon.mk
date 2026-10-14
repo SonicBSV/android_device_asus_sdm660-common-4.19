@@ -25,86 +25,50 @@ TARGET_2ND_CPU_ABI             := armeabi-v7a
 TARGET_2ND_CPU_VARIANT         := generic
 TARGET_2ND_CPU_VARIANT_RUNTIME := cortex-a73
 
-
 # ============================================================
-# Аудио
+# SOONG_CONFIG для hardware/qcom-caf/sdm660/audio (namespace qtiaudio)
 # ============================================================
 
-# Усилители
-AUDIO_FEATURE_ENABLED_EXT_AMPLIFIER    := false
-AUDIO_FEATURE_ENABLED_TFA98XX_AMPLIFIER := true
-
-# ALSA / Sound Trigger
-BOARD_USES_ALSA_AUDIO          := true
-BOARD_SUPPORTS_SOUND_TRIGGER   := true
 BOARD_SUPPORTS_OPENSOURCE_STHAL := true
 
-# Вывод
-AUDIO_USE_DEEP_AS_PRIMARY_OUTPUT := false
+SOONG_CONFIG_NAMESPACES += qtiaudio
+SOONG_CONFIG_qtiaudio += \
+    feature_ext_amplifier \
+    feature_extended_compress_format \
+    feature_gef_support \
+    feature_gki \
+    feature_hdmi_passthrough \
+    feature_hw_accelerated_effects \
+    feature_instance_id \
+    feature_maxx_audio \
+    feature_proxy_device \
+    feature_sound_trigger \
+    feature_ssr \
+    feature_tfa98xx_amplifier
 
-# Функции (не зависящие от AOSP-аудио)
-AUDIO_FEATURE_ENABLED_ACDB_LICENSE        := true
-AUDIO_FEATURE_ENABLED_ANC_HEADSET         := true
-AUDIO_FEATURE_ENABLED_CUSTOMSTEREO        := true
-AUDIO_FEATURE_ENABLED_DISPLAY_PORT        := true
-AUDIO_FEATURE_ENABLED_DS2_DOLBY_DAP       := false
-AUDIO_FEATURE_ENABLED_DYNAMIC_LOG         := false
-AUDIO_FEATURE_ENABLED_FLUENCE             := true
-AUDIO_FEATURE_ENABLED_GEF_SUPPORT         := true
-AUDIO_FEATURE_ENABLED_HDMI_EDID           := true
-AUDIO_FEATURE_ENABLED_HDMI_PASSTHROUGH    := true
-AUDIO_FEATURE_ENABLED_HFP                 := true
-AUDIO_FEATURE_ENABLED_HIFI_AUDIO          := true
-AUDIO_FEATURE_ENABLED_INCALL_MUSIC        := true
-# AUDIO_FEATURE_ENABLED_KEEP_ALIVE        := true   # отключено намеренно
-AUDIO_FEATURE_ENABLED_KPI_OPTIMIZE        := true
-AUDIO_FEATURE_ENABLED_MULTI_VOICE_SESSIONS := true
-AUDIO_FEATURE_ENABLED_NT_PAUSE_TIMEOUT    := true
-AUDIO_FEATURE_ENABLED_RAS                 := true
-AUDIO_FEATURE_ENABLED_SND_MONITOR         := true
-AUDIO_FEATURE_ENABLED_SOURCE_TRACKING     := true
-AUDIO_FEATURE_ENABLED_SPKR_PROTECTION     := true
-AUDIO_FEATURE_ENABLED_VBAT_MONITOR        := true
+# Из вашего BoardConfig.mk
+SOONG_CONFIG_qtiaudio_feature_ext_amplifier         := false
+SOONG_CONFIG_qtiaudio_feature_tfa98xx_amplifier     := true
+SOONG_CONFIG_qtiaudio_feature_sound_trigger         := true
+SOONG_CONFIG_qtiaudio_feature_gef_support           := true
+SOONG_CONFIG_qtiaudio_feature_hdmi_passthrough      := true
+SOONG_CONFIG_qtiaudio_feature_gki                   := false
+SOONG_CONFIG_qtiaudio_feature_instance_id           := false
 
-# Функции (только при использовании Qualcomm audio policy)
+# Фичи, зависящие от TARGET_USES_AOSP_FOR_AUDIO
 ifneq ($(TARGET_USES_AOSP_FOR_AUDIO), true)
-USE_CUSTOM_AUDIO_POLICY                        := 1
-AUDIO_FEATURE_QSSI_COMPLIANCE                  := true
-AUDIO_FEATURE_ENABLED_AHAL_EXT                 := false
-AUDIO_FEATURE_ENABLED_A2DP_OFFLOAD             := true
-AUDIO_FEATURE_ENABLED_AAC_ADTS_OFFLOAD         := true
-AUDIO_FEATURE_ENABLED_ALAC_OFFLOAD             := true
-AUDIO_FEATURE_ENABLED_APE_OFFLOAD              := true
-AUDIO_FEATURE_ENABLED_AUDIOSPHERE              := true
-AUDIO_FEATURE_ENABLED_COMPRESS_CAPTURE         := false
-AUDIO_FEATURE_ENABLED_COMPRESS_VOIP            := false
-AUDIO_FEATURE_ENABLED_DEV_ARBI                 := false
-AUDIO_FEATURE_ENABLED_DTS_EAGLE                := false
-AUDIO_FEATURE_ENABLED_EXTENDED_COMPRESS_FORMAT := true
-AUDIO_FEATURE_ENABLED_EXTN_FLAC_DECODER        := true
-AUDIO_FEATURE_ENABLED_EXTN_FORMATS             := true
-AUDIO_FEATURE_ENABLED_EXTN_RESAMPLER           := true
-AUDIO_FEATURE_ENABLED_FLAC_OFFLOAD             := true
-AUDIO_FEATURE_ENABLED_FM_POWER_OPT             := false
-AUDIO_FEATURE_ENABLED_HDMI_SPK                 := true
-AUDIO_FEATURE_ENABLED_HW_ACCELERATED_EFFECTS   := false
-AUDIO_FEATURE_ENABLED_PCM_OFFLOAD              := true
-AUDIO_FEATURE_ENABLED_PCM_OFFLOAD_24           := true
-AUDIO_FEATURE_ENABLED_PROXY_DEVICE             := true
-AUDIO_FEATURE_ENABLED_SSR                      := true
-AUDIO_FEATURE_ENABLED_USB_TUNNEL               := true
-AUDIO_FEATURE_ENABLED_VORBIS_OFFLOAD           := true
-AUDIO_FEATURE_ENABLED_VOICE_PRINT              := false
-AUDIO_FEATURE_ENABLED_3D_AUDIO                 := false
-AUDIO_FEATURE_ENABLED_WMA_OFFLOAD              := true
-BOARD_USES_SRS_TRUEMEDIA                       := false
-DOLBY_ENABLE                                   := false
-DTS_CODEC_M_                                   := false
-USE_LEGACY_AUDIO_DAEMON                        := false
-USE_LEGACY_AUDIO_MEASUREMENT                   := false
+  SOONG_CONFIG_qtiaudio_feature_ssr                      := true
+  SOONG_CONFIG_qtiaudio_feature_extended_compress_format := true
+  SOONG_CONFIG_qtiaudio_feature_proxy_device             := true
+  SOONG_CONFIG_qtiaudio_feature_hw_accelerated_effects   := false
+  SOONG_CONFIG_qtiaudio_feature_maxx_audio               := false
+else
+  SOONG_CONFIG_qtiaudio_feature_ssr                      := false
+  SOONG_CONFIG_qtiaudio_feature_extended_compress_format := false
+  SOONG_CONFIG_qtiaudio_feature_proxy_device             := false
+  SOONG_CONFIG_qtiaudio_feature_hw_accelerated_effects   := false
+  SOONG_CONFIG_qtiaudio_feature_maxx_audio               := false
 endif
-
-USE_XML_AUDIO_POLICY_CONF := 1
 
 
 # ============================================================
@@ -195,33 +159,74 @@ HWUI_COMPILE_FOR_PERF := true
 $(call soong_config_set,libinit,vendor_init_lib,//$(VENDOR_PATH):libinit_sdm660)
 
 
-# ============================================================
-# Ядро
-# ============================================================
+# =============================================================================
+# Kernel Configuration - ASUS(SDM660) - Release Build
+# =============================================================================
 
-BOARD_BOOT_HEADER_VERSION  := 1
-BOARD_KERNEL_BASE          := 0x00000000
-BOARD_KERNEL_IMAGE_NAME    := Image.gz-dtb
-BOARD_KERNEL_PAGESIZE      := 4096
-
-BOARD_KERNEL_CMDLINE := \
-    androidboot.hardware=qcom \
-    user_debug=31 \
-    msm_rtb.filter=0x37 \
-    ehci-hcd.park=3 \
-    lpm_levels.sleep_disabled=1 \
-    sched_enable_hmp=1 \
-    sched_enable_power_aware=1 \
-    cgroup_no_v1=cpu,cpuacct \
-    service_locator.enable=1 \
-    printk.devkmsg=on \
-    usbcore.autosuspend=7
-# BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive   # только для отладки!
-
+# Kernel Boot Header
+BOARD_BOOT_HEADER_VERSION := 1
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
 
-TARGET_KERNEL_SOURCE     := kernel/asus/sdm660
-TARGET_KERNEL_NO_GCC     := true
+# Kernel Cmdline
+BOARD_KERNEL_CMDLINE := androidboot.hardware=qcom
+BOARD_KERNEL_CMDLINE += msm_rtb.filter=0x37
+BOARD_KERNEL_CMDLINE += ehci-hcd.park=3
+BOARD_KERNEL_CMDLINE += service_locator.enable=1
+BOARD_KERNEL_CMDLINE += usbcore.autosuspend=7
+BOARD_KERNEL_CMDLINE += lpm_levels.sleep_disabled=1
+BOARD_KERNEL_CMDLINE += loop.max_part=7
+
+# Убрать для релиза:
+# user_debug=31          - debug флаг
+# sched_enable_hmp=1     - устарело в 4.19 (WALT)
+# sched_enable_power_aware=1 - устарело в 4.19
+# printk.devkmsg=on      - лишний вывод
+# console=ttyMSM0,...    - только для debug
+
+# SELinux - ТОЛЬКО enforcing для релиза
+# НИКОГДА не раскомментировать в релизе:
+# BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
+
+# Kernel Architecture
+BOARD_KERNEL_BASE        := 0x00000000
+BOARD_KERNEL_PAGESIZE    := 4096
+BOARD_KERNEL_IMAGE_NAME  := Image.gz-dtb
+
+# Kernel Source
+TARGET_KERNEL_SOURCE  := kernel/asus/sdm660
+
+# Toolchain - Clang + LLD
+KERNEL_CC              := CC=clang
+KERNEL_LD              := LD=ld.lld
+#TARGET_KERNEL_CLANG_VERSION := r563880c
+
+# Clang дополнительные флаги для релиза
+TARGET_KERNEL_CLANG_COMPILE := true
+TARGET_KERNEL_CROSS_COMPILE_PREFIX := aarch64-linux-gnu-
+
+# LTO через Clang
+KERNEL_EXTRA_FLAGS := \
+    LOCALVERSION="-Ratibor_LTS_ReBased" \
+    LTO=thin
+
+# Отключить генерацию debug символов
+KERNEL_EXTRA_FLAGS += \
+    CONFIG_DEBUG_INFO=n \
+    CONFIG_DEBUG_INFO_DWARF4=n
+
+# Дополнительные оптимизации линковщика
+KERNEL_EXTRA_FLAGS += \
+    AR=llvm-ar \
+    NM=llvm-nm \
+    OBJCOPY=llvm-objcopy \
+    OBJDUMP=llvm-objdump \
+    STRIP=llvm-strip \
+    OBJSIZE=llvm-size \
+    READELF=llvm-readelf \
+    HOSTAR=llvm-ar \
+    HOSTNM=llvm-nm
+
+# Build Info
 TARGET_KERNEL_BUILD_HOST := beastmachine
 TARGET_KERNEL_BUILD_USER := SonicBSV
 
@@ -246,6 +251,7 @@ TARGET_LMKD_STATS_LOG := true
 # ============================================================
 
 BOARD_USES_METADATA_PARTITION := true
+BOARD_ROOT_EXTRA_FOLDERS += metadata
 
 # ============================================================
 # Разделы (partition layout)
@@ -263,6 +269,7 @@ BOARD_USERDATAIMAGE_PARTITION_SIZE := 55490624512    #  ~52 GiB
 
 BOARD_SYSTEMIMAGE_JOURNAL_SIZE     := 0
 
+BOARD_METADATAIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE  := ext4
 BOARD_SYSTEMIMAGE_PARTITION_TYPE   := ext4
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
