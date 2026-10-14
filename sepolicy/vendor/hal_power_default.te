@@ -49,3 +49,7 @@ allow hal_power_default fwk_stats_service:service_manager find;
 
 # Делаем Power HAL легальным клиентом теплового сервиса (EAS Thermal Listener)
 hal_client_domain(hal_power_default, hal_thermal)
+
+dontaudit hal_power_default self:capability dac_override;
+binder_call(hal_power_default, servicemanager)
+binder_call(servicemanager, hal_power_default)

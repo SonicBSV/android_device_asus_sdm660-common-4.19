@@ -8,3 +8,5 @@ allow hal_vibrator_default sysfs_vibrator:dir search;
 allow hal_vibrator_default sysfs_vibrator:file rw_file_perms;
 
 allow hal_vibrator_default sysfs:file { write };
+
+allow hal_vibrator_default sysfs:file r_file_perms;

@@ -62,3 +62,5 @@ allow init cgroup:dir { search write add_name };
 allow init cgroup_v2:file { write open };
 allow init cgroup_v2:dir { search write add_name };
 allow init sysfs_devices_system_cpu:file { write open };
+
+allow zram_config proc_vfs_cache_pressure:file write;

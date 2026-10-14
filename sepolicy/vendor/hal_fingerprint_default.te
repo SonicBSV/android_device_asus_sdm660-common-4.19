@@ -2,7 +2,7 @@ typeattribute hal_fingerprint_default data_between_core_and_vendor_violators;
 
 vndbinder_use(hal_fingerprint_default)
 
-# Device Nodes
+# Device Nodes (Ноды сканеров: Goodix, Focaltech, CDFinger)
 allow hal_fingerprint_default goodix_device:chr_file rw_file_perms;
 allow hal_fingerprint_default focaltech_device:chr_file rw_file_perms;
 allow hal_fingerprint_default cdfinger_device:chr_file rw_file_perms;
@@ -10,11 +10,27 @@ allow hal_fingerprint_default fingerprintd_device:chr_file rw_file_perms;
 allow hal_fingerprint_default tee_device:chr_file rw_file_perms;
 allow hal_fingerprint_default uhid_device:chr_file rw_file_perms;
 
-# Filesystem
+# Services
+allow hal_fingerprint_default hal_perf_hwservice:hwservice_manager find;
+
+# ===========================================
+# Filesystem & Storage Access
+# ===========================================
+# Доступ к persist / DRM
 allow hal_fingerprint_default persist_drm_file:file create_file_perms;
 allow hal_fingerprint_default persist_drm_file:dir rw_dir_perms;
+
+# Доступ к стандартным данным fingerprint
 allow hal_fingerprint_default fingerprintd_data_file:file create_file_perms;
 allow hal_fingerprint_default fingerprintd_data_file:dir create_dir_perms;
+
+# ★ ФИКС: Доступ к калибровкам в /mnt/vendor/persist
+allow hal_fingerprint_default mnt_vendor_file:dir { search read open getattr };
+r_dir_file(hal_fingerprint_default, mnt_vendor_file)
+
+# ★ ФИКС: Полный доступ сканера CDFinger к базе отпечатков в /data/vendor/cdfinger
+allow hal_fingerprint_default cdfinger_data_file:dir create_dir_perms;
+allow hal_fingerprint_default cdfinger_data_file:file create_file_perms;
 
 r_dir_file(hal_fingerprint_default, firmware_file)
 r_dir_file(hal_fingerprint_default, sysfs_usb_supply)
@@ -56,6 +72,7 @@ allow vendor_fingerprint_init vendor_toolbox_exec:file rx_file_perms;
 # Device nodes access
 allow vendor_fingerprint_init goodix_device:chr_file { setattr getattr };
 allow vendor_fingerprint_init focaltech_device:chr_file { setattr getattr };
+allow vendor_fingerprint_init cdfinger_device:chr_file { setattr getattr };
 
 # Vendor data access
 allow vendor_fingerprint_init mnt_vendor_file:dir { search read open getattr };
@@ -70,11 +87,13 @@ allow vendor_fingerprint_init persist_drm_file:file { unlink getattr read open }
 allow vendor_fingerprint_init system_data_file:dir { search read };
 allow vendor_fingerprint_init system_data_file:file { getattr read open };
 
-# Focaltech fingerprint init access
+# Focaltech & CDFinger fingerprint init access
 allow vendor_fingerprint_init fingerprintd_data_file:dir { read search open getattr };
 allow vendor_fingerprint_init fingerprintd_data_file:file { read open getattr };
 allow vendor_fingerprint_init fingerprint_vendor_data_file:dir { read search open getattr };
 allow vendor_fingerprint_init fingerprint_vendor_data_file:file { read open getattr };
+allow vendor_fingerprint_init cdfinger_data_file:dir { read search open getattr write add_name remove_name };
+allow vendor_fingerprint_init cdfinger_data_file:file { read open getattr create write unlink };
 
 binder_call(hal_fingerprint_default, system_server)
 vndbinder_use(hal_fingerprint_default)

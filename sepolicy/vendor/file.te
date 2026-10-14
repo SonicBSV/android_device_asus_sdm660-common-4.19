@@ -43,3 +43,5 @@ type sysfs_gpu_freq, sysfs_type, fs_type;
 type sysfs_kgsl_gpuclk, fs_type, sysfs_type;
 
 type proc_vfs_cache_pressure, fs_type, proc_type;
+
+type vendor_sysfs_graphics, sysfs_type, fs_type;

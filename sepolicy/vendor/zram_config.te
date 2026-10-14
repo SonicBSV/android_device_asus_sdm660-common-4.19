@@ -59,3 +59,5 @@ set_prop(zram_config, vendor_zram_prop)
 # ═══════════════════════════════════════════════════════════════
 
 allow zram_config kmsg_device:chr_file { open write };
+
+allow zram_config proc_vfs_cache_pressure:file rw_file_perms;

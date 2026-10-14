@@ -1,0 +1,2 @@
+allow kernel device:dir { write add_name remove_name rmdir };
+allow kernel device:chr_file { create setattr getattr unlink };
