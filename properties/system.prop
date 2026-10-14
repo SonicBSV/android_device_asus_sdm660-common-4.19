@@ -19,8 +19,8 @@ pm.dexopt.install-bulk-secondary-downgraded=extract
 pm.dexopt.shared=speed
 
 dalvik.vm.dex2oat64.enabled=true
-dalvik.vm.boot-dex2oat-cpu-set=0,1,2,3,4,5,6,7
-dalvik.vm.boot-dex2oat-threads=8
+dalvik.vm.boot-dex2oat-cpu-set=4,5,6,7
+dalvik.vm.boot-dex2oat-threads=4
 dalvik.vm.dex2oat-cpu-set=0,1,2,3,4,5,6,7
 dalvik.vm.dex2oat-threads=4
 dalvik.vm.dex2oat-filter=speed-profile
@@ -46,7 +46,6 @@ dalvik.vm.jitosrthreshold=2
 # ═══════════════════════════════════════════════════════════════
 # Audio (System/Framework level)
 # ═══════════════════════════════════════════════════════════════
-af.fast_track_multiplier=1
 audio.deep_buffer.media=true
 audio.offload.video=true
 audio.sys.noisy.broadcast.delay=600
@@ -54,7 +53,7 @@ audio.sys.offload.pstimeout.secs=3
 audio.offload.min.duration.secs=30
 audio.safemedia.bypass=true
 ro.config.media_vol_steps=25
-ro.config.vc_call_vol_steps=14
+ro.config.vc_call_vol_steps=7
 ro.config.alarm_vol_steps=25
 ro.audio.jack.detection=true
 persist.audio.jack.event=1
@@ -67,6 +66,26 @@ ro.bluetooth.remote.autopair=true
 
 # Отключение абсолютной громкости Bluetooth (решает проблему тихого звука)
 persist.bluetooth.disableabsolutevolume=true
+
+# ═══════════════════════════════════════════════════════════════
+# Camera
+# ═══════════════════════════════════════════════════════════════
+persist.vendor.camera.rtb.enable=1
+#EIS Enable
+#persist.vendor.camera.eis.enable=1
+persist.vendor.camera.is_type=5
+vendor.debug.camera.prop_dis=1
+persist.vendor.camera.aec.sync=1
+#disable UBWC for camera
+persist.vendor.camera.preview.ubwc=0
+persist.ts.rtmakeup=1
+# Additional buffers shared between Camera and Video
+vidc.enc.dcvs.extra-buff-count=2
+# system property determining camera HAL to be used for a Video call
+#
+# 1 is camera1
+# 2 or anything else is camera2
+persist.radio.VT_CAM_INTERFACE=2
 
 # ═══════════════════════════════════════════════════════════════
 # Charger
