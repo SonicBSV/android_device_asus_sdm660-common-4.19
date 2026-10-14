@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.asus.sdm660.frameworks.overlay"
+    android:theme="@android:style/Theme.DeviceDefault">
+    <overlay android:targetPackage="android" android:priority="1000" android:isStatic="true"/>
+</manifest>

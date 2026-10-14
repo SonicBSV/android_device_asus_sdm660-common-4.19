@@ -1,0 +1,6 @@
+runtime_resource_overlay {
+    name: "com.asus.sdm660.frameworks.overlay",
+    theme: "FrameworksOverlay",
+    sdk_version: "current",
+    product_specific: true,
+}
