@@ -25,12 +25,10 @@
 #include <perfmgr/HintManager.h>
 #include <thread>
 
-#include "MetricUploader.h"
 #include "Power.h"
 #include "PowerExt.h"
 #include "utils/ThermalStateListener.h"
 
-using aidl::google::hardware::power::impl::pixel::MetricUploader;
 using aidl::google::hardware::power::impl::pixel::Power;
 using aidl::google::hardware::power::impl::pixel::PowerExt;
 using aidl::google::hardware::power::impl::pixel::ThermalStateListener;
@@ -39,7 +37,6 @@ using ::android::perfmgr::HintManager;
 int main() {
     android::base::SetDefaultTag(LOG_TAG);
     android::base::SetMinimumLogSeverity(android::base::INFO);
-
     // Parse config but do not start the looper
     HintManager *hm = HintManager::GetInstance();
     if (!hm) {
@@ -70,13 +67,10 @@ int main() {
     const std::string instance = std::string() + Power::descriptor + "/default";
     binder_status_t status = AServiceManager_addService(pw->asBinder().get(), instance.c_str());
     CHECK(status == STATUS_OK);
-
     LOG(INFO) << "Lineage Power HAL AIDL Service with Extension is started.";
 
-    // Запускаем лопер мгновенно без блокировок и ожидания свойств!
     std::thread initThread([&]() {
         HintManager::GetInstance()->Start();
-        MetricUploader::getInstance()->init();
         ThermalStateListener::getInstance()->init();
     });
     initThread.detach();
