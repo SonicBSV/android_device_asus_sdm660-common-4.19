@@ -16,10 +16,7 @@ import /vendor/etc/init/hw/init.uclamp.rc
 on early-init
     mkdir /dev/cpuset 0750 system system
     mkdir /dev/cpuctl 0755 system system
-    mkdir /acct 0755 root system
 
-    chown system system /sys/fs/cgroup
-    chmod 0775 /sys/fs/cgroup
 
     chown system graphics /sys/class/drm/card0/device/power/control
     chown root system /dev/kmsg
@@ -94,9 +91,8 @@ on init
     chown system system /sys/fs/cgroup/cgroup.procs
     chmod 0664 /sys/fs/cgroup/cgroup.procs
 
-    symlink /mnt/vendor/persist /persist
+    
 
-    write /sys/kernel/icnss/wpss_boot 1
     write /sys/power/mem_sleep deep
 
 # ─────────────────────────────────────────────────────────────
@@ -111,9 +107,7 @@ on post-fs
 on early-boot
     setrlimit 8 67108864 67108864
     write /sys/kernel/boot_cdsp/boot 1
-    write /sys/devices/virtual/npu/msm_npu/boot 1
 
-    setprop ro.sf.lcd_density ${persist.panel.density}
     setprop ro.alarm_boot false
 
     chown system graphics /sys/class/backlight/backlight/brightness
@@ -123,6 +117,9 @@ on early-boot
 # boot
 # ─────────────────────────────────────────────────────────────
 on boot
+    chown system graphics /sys/devices/virtual/graphics/fb0/idle_time
+    chmod 0664 /sys/devices/virtual/graphics/fb0/idle_time
+    
     chmod 0444 /sys/devices/soc0/serial_number
 
     write /dev/cpuset/background/mems 0
@@ -172,20 +169,14 @@ on boot
     chown bluetooth net_bt /sys/class/rfkill/rfkill0/device/extldo
     chmod 0660 /sys/class/rfkill/rfkill0/device/extldo
 
-    chown system system /sys/class/qcom-haptics/duration
-    chown system system /sys/class/qcom-haptics/activate
-    chown system system /sys/class/qcom-haptics/primitive
-    chown system system /sys/class/qcom-haptics/primitive_duration
-    chown system system /sys/class/qcom-haptics/state
-    chmod 0660 /sys/class/qcom-haptics/duration
-    chmod 0660 /sys/class/qcom-haptics/activate
-    chmod 0660 /sys/class/qcom-haptics/primitive
-
+    # Audio
     chown media audio /sys/kernel/snd_card/card_state
 
+    # Radio QMUX socket
     mkdir /dev/socket/qmux_radio 0770 radio radio
     chmod 2770 /dev/socket/qmux_radio
 
+    # Persist directories
     mkdir /persist/drm 0770 system system
     mkdir /persist/bluetooth 0770 bluetooth bluetooth
     mkdir /persist/misc 0770 system system
@@ -202,19 +193,21 @@ on boot
     mkdir /mnt/vendor/persist/iar_db    0770 system system
     mkdir /mnt/vendor/spunvm            0770 system system
 
+    # Network
     setprop wifi.interface wlan0
     setprop ro.telephony.call_ring.multiple false
-    chmod 0755 /system/bin/ip
     chmod 0444 /sys/devices/platform/msm_hsusb/gadget/usb_state
     setprop net.tcp.2g_init_rwnd 10
     write /proc/sys/net/netfilter/nf_conntrack_tcp_be_liberal 1
 
     chown system system /sys/module/ccid_bridge/parameters/bulk_msg_timeout
 
+    # Display / media persist
     mkdir /mnt/vendor/persist/display    0770 system graphics
     mkdir /mnt/vendor/persist/vpp        0770 media media
     mkdir /mnt/vendor/persist/hvdcp_opti 0770 root system
 
+    # Camera / WiFi / USB
     setprop persist.camera.gyro.disable 0
     chown wifi wifi /sys/module/wlan/parameters/fwpath
     setprop vendor.usb.rndis.func.name rndis_bam
@@ -230,10 +223,6 @@ on post-fs-data
     mkdir /dev/memcg/apps 0755 system system
     chown system system /dev/memcg/apps
     
-    chown system system /sys/fs/cgroup
-    chmod 0775 /sys/fs/cgroup
-    chown system system /sys/fs/cgroup/cgroup.procs
-    chmod 0664 /sys/fs/cgroup/cgroup.procs
 
     mkdir /data/vendor/misc            01771 system system
     mkdir /data/vendor/ssrdump         0770 root system
@@ -249,6 +238,7 @@ on post-fs-data
     mkdir /data/vendor/vpp             0770 media media
     mkdir /data/vendor/tui             0700 system drmrpc
 
+    # Vibrator
     chown system system /sys/class/leds/vibrator/activate
     chown system system /sys/class/leds/vibrator/duration
     chown system system /sys/class/leds/vibrator/state
@@ -258,6 +248,7 @@ on post-fs-data
     chmod 0660 /sys/class/leds/vibrator/state
     chmod 0660 /sys/class/leds/vibrator/vmax_mv
 
+    # WiFi directories
     mkdir /data/vendor/wifi                0770 wifi wifi
     mkdir /data/vendor/wifi/sockets        0770 wifi wifi
     mkdir /data/vendor/wifi/hostapd        0770 wifi wifi
@@ -268,23 +259,28 @@ on post-fs-data
     mkdir /data/vendor/connectivity        0771 radio radio
     chown radio radio /data/vendor/connectivity
 
+    # Audio
     mkdir /data/vendor/audio                 0770 audio audio
     mkdir /data/vendor/audio/acdbdata        0770 media audio
     mkdir /data/vendor/audio/acdbdata/delta  0770 media audio
 
+    # Radio
     mkdir /data/vendor/radio         0770 system radio
     rm /data/vendor/radio/shmbus
     mkdir /data/vendor/modem_config  0570 radio root
 
+    # Persist chown
     chown root system /persist
     chmod 0771 /persist
     chown system system /persist/WCNSS_qcom_wlan_nv.bin
 
+    # SD card polling
     chmod 0664 /sys/devices/platform/msm_sdcc.1/polling
     chmod 0664 /sys/devices/platform/msm_sdcc.2/polling
     chown system system /sys/devices/platform/msm_sdcc.1/polling
     chown system system /sys/devices/platform/msm_sdcc.2/polling
 
+    # GPS / Location
     mkdir /data/vendor/location        0770 gps gps
     mkdir /data/vendor/location/mq     0770 gps gps
     mkdir /data/vendor/location/xtwifi 0770 gps gps
@@ -294,15 +290,18 @@ on post-fs-data
     mkdir /dev/socket/location/ehub    0770 gps gps
     mkdir /dev/socket/location/dgnss   0770 gps gps
 
+    # WiFi HAL socket
     mkdir /dev/socket/wifihal 0770 wifi wifi
     chmod 2770 /dev/socket/wifihal
 
+    # Time / Secure / FM
     mkdir /data/vendor/time           0700 system system
     mkdir /data/vendor/secure_element 0777 system system
     mkdir /data/vendor/nfc            0770 nfc nfc
     mkdir /data/vendor/fm             0770 system system
     chmod 0770 /data/vendor/fm
 
+    # Radio database
     write /data/vendor/radio/copy_complete 0
     chown radio radio /data/vendor/radio/copy_complete
     chmod 0660 /data/vendor/radio/copy_complete
@@ -319,9 +318,8 @@ on post-fs-data
     chown radio radio /data/vendor/radio/db_check_done
     chmod 0660 /data/vendor/radio/db_check_done
 
-    mkdir /data/vendor/swap 0770 root system
-    chmod 2770 /data/vendor/swap
 
+    # eMMC + dm I/O tuning
     write /sys/block/mmcblk0/queue/rotational 0
     write /sys/block/mmcblk0/queue/iostats 0
     write /sys/block/mmcblk0/queue/add_random 0
@@ -354,6 +352,11 @@ on post-fs-data
 # ─────────────────────────────────────────────────────────────
 on property:sys.boot_completed=1
     write /dev/kmsg "Boot completed"
+    
+    # ФИКС: Сбрасываем глобальный uclamp boot-boost при старте системы
+    write /proc/sys/kernel/sched_util_clamp_min 0
+    write /proc/sys/kernel/sched_util_clamp_max 1024
+
     start vendor.qcom-post-boot
 
     write /sys/block/mmcblk0/queue/read_ahead_kb 128
@@ -364,7 +367,6 @@ on property:sys.boot_completed=1
     chown media audio /sys/kernel/wdsp0/boot
     chown media audio /sys/kernel/wcd_cpe0/fw_name
     chown media audio /sys/kernel/aud_dev/state
-    write /sys/devices/virtual/cvp/cvp/boot 1
 
     write /sys/module/lpm_levels/parameters/sleep_disabled 0
 

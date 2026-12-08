@@ -14,6 +14,11 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/non_ab_device.mk)
 TARGET_EXCLUDES_AUDIOFX := true
 
 # ============================================================
+# Поддержка эмулированного хранилища (FUSE)
+# ============================================================
+$(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
+
+# ============================================================
 # Default is nosdcard, S/W button enabled in resource
 # ============================================================
 PRODUCT_CHARACTERISTICS := nosdcard
@@ -23,16 +28,9 @@ PRODUCT_CHARACTERISTICS := nosdcard
 # ============================================================
 COMMON_PATH := device/asus/sdm660-common
 
-# ============================================================
-# Shipping API level (устройство поставлялось с Android 8.1)
-# ============================================================
-PRODUCT_SHIPPING_API_LEVEL := 27
-
-# ============================================================
-# AID/fs configs
-# ============================================================
 PRODUCT_PACKAGES += \
-    fs_config_files
+    lineage_charger_animation \
+    lineage_charger_animation_vendor
 
 # ============================================================
 # Audio
@@ -60,8 +58,10 @@ PRODUCT_PACKAGES += \
     libhdmiedid \
     libhfp \
     libsndmonitor \
-    libspkrprot \
-    libssrec
+    libspkrprot
+#    libssrec
+
+TARGET_USES_AOSP_FOR_AUDIO := true
 
 # ============================================================
 # Audio Configs
@@ -69,6 +69,8 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/audio/audio_configs.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_configs.xml \
     $(COMMON_PATH)/configs/audio/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects.xml \
+    $(COMMON_PATH)/configs/audio/audio_policy_volumes.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_volumes.xml \
+    $(COMMON_PATH)/configs/audio/default_volume_tables.xml:$(TARGET_COPY_OUT_VENDOR)/etc/default_volume_tables.xml \
     $(COMMON_PATH)/configs/audio/audio_output_policy.conf:$(TARGET_COPY_OUT_VENDOR)/etc/audio_output_policy.conf \
     $(COMMON_PATH)/configs/audio/audio_platform_info_intcodec.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_platform_info_intcodec.xml \
     $(COMMON_PATH)/configs/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_configuration.xml \
@@ -84,9 +86,7 @@ PRODUCT_COPY_FILES += \
 # ============================================================
 PRODUCT_COPY_FILES += \
     frameworks/av/services/audiopolicy/config/a2dp_in_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/a2dp_in_audio_policy_configuration_7_0.xml \
-    frameworks/av/services/audiopolicy/config/audio_policy_volumes.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_volumes.xml \
     frameworks/av/services/audiopolicy/config/bluetooth_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_audio_policy_configuration_7_0.xml \
-    frameworks/av/services/audiopolicy/config/default_volume_tables.xml:$(TARGET_COPY_OUT_VENDOR)/etc/default_volume_tables.xml \
     frameworks/av/services/audiopolicy/config/r_submix_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/r_submix_audio_policy_configuration.xml
 
 # ============================================================
@@ -151,7 +151,7 @@ PRODUCT_COPY_FILES += \
 # Dex/ART optimization
 # ============================================================
 PRODUCT_ART_TARGET_INCLUDE_DEBUG_BUILD := false
-PRODUCT_DEX_PREOPT_DEFAULT_COMPILER_FILTER := everything
+PRODUCT_DEX_PREOPT_DEFAULT_COMPILER_FILTER := speed-profile
 USE_DEX2OAT_DEBUG := false 
 
 # ============================================================
@@ -193,11 +193,9 @@ PRODUCT_PACKAGES += \
 # Display Properties
 ###########################################
 
-PRODUCT_PROPERTY_OVERRIDES += \
+PRODUCT_VENDOR_PROPERTIES += \
     debug.sf.hw=1 \
     debug.egl.hw=1 \
-    debug.sf.latch_unsignaled=1 \
-    debug.sf.disable_backpressure=1 \
     debug.renderengine.backend=skiaglthreaded \
     debug.hwui.renderer=skiagl \
     ro.hardware.egl=adreno \
@@ -217,7 +215,7 @@ PRODUCT_PACKAGES += \
 # ============================================================
 # SurfaceFlinger properties
 # ============================================================
-PRODUCT_PROPERTY_OVERRIDES += \
+PRODUCT_VENDOR_PROPERTIES += \
     ro.surface_flinger.force_hwc_copy_for_virtual_displays=true \
     ro.surface_flinger.max_frame_buffer_acquired_buffers=3 \
     ro.surface_flinger.max_virtual_display_dimension=4096 \
@@ -286,23 +284,28 @@ PRODUCT_COPY_FILES += \
 # ============================================================
 # GPS
 # ============================================================
-$(call inherit-product, $(COMMON_PATH)/gps/gps_vendor_product.mk)
+PRODUCT_PACKAGES += \
+    android.hardware.gnss@2.1-impl-qti \
+    android.hardware.gnss@2.1-service-qti
 
 PRODUCT_PACKAGES += \
-    libsensorndkbridge \
-    libcurl.vendor \
-    libwifi-hal-ctrl
+    libbatching \
+    libgeofencing \
+    libgnss \
+    libsensorndkbridge
 
 PRODUCT_PACKAGES += \
+    apdr.conf \
+    flp.conf \
+    gnss_antenna_info.conf \
     gps.conf \
-    flp.conf
+    izat.conf \
+    lowi.conf \
+    sap.conf
 
-PRODUCT_COPY_FILES += \
-    $(COMMON_PATH)/configs/gps/apdr.conf:$(TARGET_COPY_OUT_VENDOR)/etc/apdr.conf \
-    $(COMMON_PATH)/configs/gps/izat.conf:$(TARGET_COPY_OUT_VENDOR)/etc/izat.conf \
-    $(COMMON_PATH)/configs/gps/lowi.conf:$(TARGET_COPY_OUT_VENDOR)/etc/lowi.conf \
-    $(COMMON_PATH)/configs/gps/sap.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sap.conf \
-    $(COMMON_PATH)/configs/gps/xtwifi.conf:$(TARGET_COPY_OUT_VENDOR)/etc/xtwifi.conf
+PRODUCT_PACKAGES += \
+    gnss@2.0-base.policy \
+    gnss@2.0-xtra-daemon.policy
 
 # ============================================================
 # HIDL
@@ -352,8 +355,16 @@ PRODUCT_PACKAGES += \
     vendor.lineage.health-service.default
 
 # ============================================================
-# Media
+# LiveDisplay native
 # ============================================================
+PRODUCT_PACKAGES += \
+    vendor.lineage.livedisplay@2.0-service-sdm
+
+# ============================================================
+# Медиа — кодеки и профили
+# ============================================================
+
+# Конфигурация устройства
 PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/media/media_profiles.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/media_profiles.xml \
     $(COMMON_PATH)/configs/media/media_profiles.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_vendor.xml \
@@ -389,7 +400,7 @@ PRODUCT_PACKAGES += \
 # ============================================================
 # OEM Unlock reporting
 # ============================================================
-PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
+PRODUCT_VENDOR_PROPERTIES += \
     ro.oem_unlock_supported=1
 
 # ============================================================
@@ -517,7 +528,6 @@ PRODUCT_PACKAGES += \
 # QCOM
 # ============================================================
 PRODUCT_COPY_FILES += \
-    $(COMMON_PATH)/configs/privapp-permissions-qti.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-qti.xml \
     $(COMMON_PATH)/configs/qti_whitelist.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/sysconfig/qti_whitelist.xml
 
 # ============================================================
@@ -720,7 +730,7 @@ PRODUCT_PACKAGES += \
 # ============================================================
 # QTI Performance
 # ============================================================
-PRODUCT_PROPERTY_OVERRIDES += \
+PRODUCT_VENDOR_PROPERTIES += \
     ro.vendor.extension_library=libqti-perfd-client.so \
     ro.vendor.perf-hal.ver=2.2 \
     ro.vendor.perf.scroll_opt=true \

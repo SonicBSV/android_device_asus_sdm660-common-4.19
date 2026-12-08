@@ -19,8 +19,8 @@ pm.dexopt.install-bulk-secondary-downgraded=extract
 pm.dexopt.shared=speed
 
 dalvik.vm.dex2oat64.enabled=true
-dalvik.vm.boot-dex2oat-cpu-set=0,1,2,3,4,5,6,7
-dalvik.vm.boot-dex2oat-threads=8
+dalvik.vm.boot-dex2oat-cpu-set=4,5,6,7
+dalvik.vm.boot-dex2oat-threads=4
 dalvik.vm.dex2oat-cpu-set=0,1,2,3,4,5,6,7
 dalvik.vm.dex2oat-threads=4
 dalvik.vm.dex2oat-filter=speed-profile
@@ -37,16 +37,10 @@ dalvik.vm.image-dex2oat-threads=8
 # ═══════════════════════════════════════════════════════════════
 dalvik.vm.usejit=true
 dalvik.vm.usejitprofiles=true
-dalvik.vm.jitinitialsize=64k
-dalvik.vm.jitmaxsize=2m
-dalvik.vm.jitthreshold=10000
-dalvik.vm.jitwarmupthreshold=1000
-dalvik.vm.jitosrthreshold=2
 
 # ═══════════════════════════════════════════════════════════════
 # Audio (System/Framework level)
 # ═══════════════════════════════════════════════════════════════
-af.fast_track_multiplier=1
 audio.deep_buffer.media=true
 audio.offload.video=true
 audio.sys.noisy.broadcast.delay=600
@@ -54,7 +48,7 @@ audio.sys.offload.pstimeout.secs=3
 audio.offload.min.duration.secs=30
 audio.safemedia.bypass=true
 ro.config.media_vol_steps=25
-ro.config.vc_call_vol_steps=14
+ro.config.vc_call_vol_steps=7
 ro.config.alarm_vol_steps=25
 ro.audio.jack.detection=true
 persist.audio.jack.event=1
@@ -69,6 +63,14 @@ ro.bluetooth.remote.autopair=true
 persist.bluetooth.disableabsolutevolume=true
 
 # ═══════════════════════════════════════════════════════════════
+# Blur
+# ═══════════════════════════════════════════════════════════════
+ro.surface_flinger.supports_background_blur=1
+persist.sys.sf.disable_blurs=1
+ro.sf.blurs_are_expensive=1
+ro.launcher.blur.appLaunch=0
+
+# ═══════════════════════════════════════════════════════════════
 # Camera
 # ═══════════════════════════════════════════════════════════════
 persist.vendor.camera.rtb.enable=1
@@ -77,15 +79,9 @@ persist.vendor.camera.rtb.enable=1
 persist.vendor.camera.is_type=5
 vendor.debug.camera.prop_dis=1
 persist.vendor.camera.aec.sync=1
-#disable UBWC for camera
-persist.vendor.camera.preview.ubwc=0
+persist.ts.rtmakeup=1
 # Additional buffers shared between Camera and Video
 vidc.enc.dcvs.extra-buff-count=2
-# system property determining camera HAL to be used for a Video call
-#
-# 1 is camera1
-# 2 or anything else is camera2
-persist.radio.VT_CAM_INTERFACE=2
 
 # ═══════════════════════════════════════════════════════════════
 # Charger
@@ -126,14 +122,9 @@ persist.demo.hdmirotationlock=false
 # ═══════════════════════════════════════════════════════════════
 # SurfaceFlinger idle timers (быстрее отпускать ресурсы)
 # ═══════════════════════════════════════════════════════════════
-ro.surface_flinger.set_idle_timer_ms=80
+ro.surface_flinger.set_idle_timer_ms=200
 ro.surface_flinger.set_touch_timer_ms=200
 ro.surface_flinger.set_display_power_timer_ms=1000
-
-# ═══════════════════════════════════════════════════════════════
-# Буферы: 2 вместо 3 — экономия ~20MB GPU памяти на 1080p
-# ═══════════════════════════════════════════════════════════════
-ro.surface_flinger.max_frame_buffer_acquired_buffers=2
 
 # ═══════════════════════════════════════════════════════════════
 # Scroll & Fling
@@ -155,7 +146,6 @@ persist.dbg.volte_avail_ovr=1
 persist.dbg.vt_avail_ovr=1
 persist.dbg.wfc_avail_ovr=1
 persist.dbg.ims_volte_enable=1
-DEVICE_PROVISIONED=1
 persist.radio.multisim.config=dsds
 persist.radio.VT_CAM_INTERFACE=2
 persist.sys.fflag.override.settings_network_and_internet_v2=true
@@ -196,7 +186,7 @@ ro.nfc.port=I2C
 # ═══════════════════════════════════════════════════════════════
 # NTP Server
 # ═══════════════════════════════════════════════════════════════
-persist.backup.ntpServer="0.pool.ntp.org"
+persist.backup.ntpServer=0.pool.ntp.org
 
 # ═══════════════════════════════════════════════════════════════
 # Background service management (Android 13+)
@@ -239,3 +229,8 @@ zygote.critical_window.minute=10
 # ═══════════════════════════════════════════════════════════════
 ro.config.fha_enable=true
 ro.sys.fw.use_trim_settings=true
+
+# ═══════════════════════════════════════════════════════════════
+# Crypto
+# ═══════════════════════════════════════════════════════════════
+ro.crypto.volume.filenames_mode=aes-256-cts

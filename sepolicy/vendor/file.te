@@ -1,5 +1,5 @@
 # Biometric
-type cdfinger_data_file, core_data_file_type, data_file_type, file_type;
+type cdfinger_data_file, file_type, data_file_type, core_data_file_type;
 
 # Adsp
 type public_adsprpcd_file, file_type;
@@ -35,3 +35,5 @@ type thermal_data_file, file_type, data_file_type;
 type proc_sched_boost, fs_type, proc_type;
 
 type vendor_fp_init_exec, exec_type, vendor_file_type, file_type;
+
+type vendor_sysfs_graphics, sysfs_type, fs_type;

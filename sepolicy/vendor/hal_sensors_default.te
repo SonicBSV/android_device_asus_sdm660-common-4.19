@@ -7,3 +7,23 @@ allow hal_sensors_default debugfs:dir { open read };
 allow hal_sensors_default self:netlink_kobject_uevent_socket { create read };
 allow hal_sensors_default sysfs:dir { open read };
 allow hal_sensors_default sysfs:file { getattr open read write };
+
+# Разрешаем HAL датчиков читать свойства NFC (используем стандартный макрос get_prop)
+get_prop(hal_sensors_default, nfc_nq_prop)
+
+# Если в вашем дереве вендора также объявлен legacy-домен sensors:
+# (раскомментируйте строку ниже, если в логах фигурирует scontext=u:r:sensors:s0)
+# get_prop(sensors, nfc_nq_prop)
+
+allow hal_sensors_default input_device:chr_file { ioctl read write open };
+# Разрешаем конкретный ioctl синхронизации времени
+allowxperm hal_sensors_default input_device:chr_file ioctl { EVIOCSCLOCKID };
+
+# Разрешаем HAL датчиков доступ к устройствам ввода
+allow hal_sensors_default input_device:dir r_dir_perms;
+allow hal_sensors_default input_device:chr_file rw_file_perms;
+
+# evdev
+allow hal_sensors_default input_device:dir r_dir_perms;
+allow hal_sensors_default input_device:chr_file rw_file_perms;
+allowxperm hal_sensors_default input_device:chr_file ioctl { 0x4500-0x45ff };

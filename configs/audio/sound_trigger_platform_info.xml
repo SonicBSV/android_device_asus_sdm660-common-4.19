@@ -42,8 +42,7 @@
         <param channel_count="1"/>
         
         <param adm_cfg_profile="NONE" />
-        <!-- Fixed: QMIC -> FLUENCE (Dual Mic) -->
-        <param fluence_type="FLUENCE" /> 
+        <param fluence_type="NONE" /> 
         
         <!-- GCS Usecases (Graphite Command System) -->
         <gcs_usecase>

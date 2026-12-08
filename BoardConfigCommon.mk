@@ -8,32 +8,90 @@ PRODUCT_SOONG_NAMESPACES += device/asus/sdm660-common
 
 COMMON_PATH := device/asus/sdm660-common
 
-# Architecture
-TARGET_ARCH := arm64
-TARGET_ARCH_VARIANT := armv8-a
-TARGET_CPU_ABI := arm64-v8a
-TARGET_CPU_ABI2 :=
-TARGET_CPU_VARIANT := generic
+# 64-bit primary (Kryo 260 Gold ≈ Cortex-A73)
+TARGET_ARCH                := arm64
+TARGET_ARCH_VARIANT        := armv8-a
+TARGET_CPU_ABI             := arm64-v8a
+TARGET_CPU_VARIANT         := generic
 TARGET_CPU_VARIANT_RUNTIME := cortex-a73
 
-TARGET_2ND_ARCH := arm
-TARGET_2ND_ARCH_VARIANT := armv8-a
-TARGET_2ND_CPU_ABI := armeabi-v7a
-TARGET_2ND_CPU_ABI2 := armeabi
-TARGET_2ND_CPU_VARIANT := generic
-TARGET_2ND_CPU_VARIANT_RUNTIME := cortex-a73
+# 32-bit secondary (Kryo 260 Silver ≈ Cortex-A53)
+TARGET_2ND_ARCH                := arm
+TARGET_2ND_ARCH_VARIANT        := armv8-a
+TARGET_2ND_CPU_ABI             := armeabi-v7a
+TARGET_2ND_CPU_VARIANT         := generic
+TARGET_2ND_CPU_VARIANT_RUNTIME := cortex-a53
 
 # Audio
 USE_DEVICE_SPECIFIC_AUDIO := true
 DEVICE_SPECIFIC_AUDIO_PATH := $(COMMON_PATH)/qcom-caf/audio
 AUDIO_FEATURE_ENABLED_EXT_AMPLIFIER := false
 AUDIO_FEATURE_ENABLED_TFA98XX_AMPLIFIER := true
-AUDIO_FEATURE_ENABLED_FM_POWER_OPT := true
-AUDIO_FEATURE_ENABLED_GEF_SUPPORT := true
-BOARD_SUPPORTS_SOUND_TRIGGER := true
 BOARD_SUPPORTS_OPENSOURCE_STHAL := true
-AUDIO_FEATURE_ENABLED_SSR := true
 BOARD_USES_ALSA_AUDIO := true
+
+ifneq ($(TARGET_USES_AOSP_FOR_AUDIO), true)
+USE_CUSTOM_AUDIO_POLICY := 1
+AUDIO_FEATURE_QSSI_COMPLIANCE := true
+AUDIO_FEATURE_ENABLED_COMPRESS_CAPTURE := false
+AUDIO_FEATURE_ENABLED_COMPRESS_VOIP := false
+AUDIO_FEATURE_ENABLED_EXTN_FORMATS := true
+AUDIO_FEATURE_ENABLED_EXTN_FLAC_DECODER := true
+AUDIO_FEATURE_ENABLED_EXTN_RESAMPLER := true
+AUDIO_FEATURE_ENABLED_FM_POWER_OPT := true
+AUDIO_FEATURE_ENABLED_HDMI_SPK := true
+AUDIO_FEATURE_ENABLED_PCM_OFFLOAD := true
+AUDIO_FEATURE_ENABLED_PCM_OFFLOAD_24 := true
+AUDIO_FEATURE_ENABLED_FLAC_OFFLOAD := true
+AUDIO_FEATURE_ENABLED_VORBIS_OFFLOAD := true
+AUDIO_FEATURE_ENABLED_WMA_OFFLOAD := true
+AUDIO_FEATURE_ENABLED_ALAC_OFFLOAD := true
+AUDIO_FEATURE_ENABLED_APE_OFFLOAD := true
+AUDIO_FEATURE_ENABLED_AAC_ADTS_OFFLOAD := true
+AUDIO_FEATURE_ENABLED_PROXY_DEVICE := true
+AUDIO_FEATURE_ENABLED_SSR := true
+AUDIO_FEATURE_ENABLED_DTS_EAGLE := false
+BOARD_USES_SRS_TRUEMEDIA := false
+DTS_CODEC_M_ := false
+AUDIO_FEATURE_ENABLED_HW_ACCELERATED_EFFECTS := false
+AUDIO_FEATURE_ENABLED_AUDIOSPHERE := true
+AUDIO_FEATURE_ENABLED_USB_TUNNEL := true
+AUDIO_FEATURE_ENABLED_A2DP_OFFLOAD := true
+AUDIO_FEATURE_ENABLED_3D_AUDIO := false
+AUDIO_FEATURE_ENABLED_VOICE_PRINT := false
+USE_LEGACY_AUDIO_DAEMON := false
+USE_LEGACY_AUDIO_MEASUREMENT := false
+AUDIO_FEATURE_ENABLED_AHAL_EXT := false
+AUDIO_FEATURE_ENABLED_EXTENDED_COMPRESS_FORMAT := true
+DOLBY_ENABLE := false
+endif
+
+USE_XML_AUDIO_POLICY_CONF := 1
+BOARD_SUPPORTS_SOUND_TRIGGER := true
+AUDIO_USE_DEEP_AS_PRIMARY_OUTPUT := false
+AUDIO_FEATURE_ENABLED_HIFI_AUDIO := true
+AUDIO_FEATURE_ENABLED_VBAT_MONITOR := true
+AUDIO_FEATURE_ENABLED_NT_PAUSE_TIMEOUT := true
+AUDIO_FEATURE_ENABLED_ANC_HEADSET := true
+AUDIO_FEATURE_ENABLED_CUSTOMSTEREO := true
+AUDIO_FEATURE_ENABLED_FLUENCE := true
+AUDIO_FEATURE_ENABLED_HDMI_EDID := true
+AUDIO_FEATURE_ENABLED_HDMI_PASSTHROUGH := true
+#AUDIO_FEATURE_ENABLED_KEEP_ALIVE := true
+AUDIO_FEATURE_ENABLED_DISPLAY_PORT := true
+AUDIO_FEATURE_ENABLED_DS2_DOLBY_DAP := false
+AUDIO_FEATURE_ENABLED_HFP := true
+AUDIO_FEATURE_ENABLED_INCALL_MUSIC := true
+AUDIO_FEATURE_ENABLED_MULTI_VOICE_SESSIONS := true
+AUDIO_FEATURE_ENABLED_KPI_OPTIMIZE := true
+AUDIO_FEATURE_ENABLED_SPKR_PROTECTION := true
+AUDIO_FEATURE_ENABLED_ACDB_LICENSE := true
+AUDIO_FEATURE_ENABLED_DEV_ARBI := false
+AUDIO_FEATURE_ENABLED_DYNAMIC_LOG := false
+AUDIO_FEATURE_ENABLED_SOURCE_TRACKING := true
+AUDIO_FEATURE_ENABLED_GEF_SUPPORT := true
+AUDIO_FEATURE_ENABLED_RAS := true
+AUDIO_FEATURE_ENABLED_SND_MONITOR := true
 
 # ANT+
 BOARD_ANT_WIRELESS_DEVICE := "qualcomm-hidl"
@@ -55,7 +113,6 @@ BUILD_BROKEN_DUP_SYSPROP := true
 # Camera
 BOARD_QTI_CAMERA_32BIT_ONLY := true
 TARGET_USES_QTI_CAMERA_DEVICE := true
-MALLOC_SVELTE := true
 MALLOC_SVELTE_FOR_LIBC32 := true
 USE_DEVICE_SPECIFIC_CAMERA := true
 TARGET_USES_YCRCB_CAMERA_ENCODE := true
@@ -80,15 +137,11 @@ BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
 # Filesystem
 TARGET_FS_CONFIG_GEN := $(COMMON_PATH)/config.fs
 
-# =============================================================================
-# Kernel Configuration - ASUS(SDM660) - Release Build
-# =============================================================================
-
-# Kernel Boot Header
+# Kernel boot header
 BOARD_BOOT_HEADER_VERSION := 1
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
 
-# Kernel Cmdline
+# Kernel cmdline (release: enforcing SELinux, never add androidboot.selinux=permissive)
 BOARD_KERNEL_CMDLINE := androidboot.hardware=qcom
 BOARD_KERNEL_CMDLINE += msm_rtb.filter=0x37
 BOARD_KERNEL_CMDLINE += ehci-hcd.park=3
@@ -96,66 +149,40 @@ BOARD_KERNEL_CMDLINE += service_locator.enable=1
 BOARD_KERNEL_CMDLINE += usbcore.autosuspend=7
 BOARD_KERNEL_CMDLINE += lpm_levels.sleep_disabled=1
 BOARD_KERNEL_CMDLINE += loop.max_part=7
+#BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
 
-# Убрать для релиза:
-# user_debug=31          - debug флаг
-# sched_enable_hmp=1     - устарело в 4.19 (WALT)
-# sched_enable_power_aware=1 - устарело в 4.19
-# printk.devkmsg=on      - лишний вывод
-# console=ttyMSM0,...    - только для debug
-
-# SELinux - ТОЛЬКО enforcing для релиза
-# НИКОГДА не раскомментировать в релизе:
-# BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
-
-# Kernel Architecture
+# Kernel image
 BOARD_KERNEL_BASE        := 0x00000000
 BOARD_KERNEL_PAGESIZE    := 4096
 BOARD_KERNEL_IMAGE_NAME  := Image.gz-dtb
 
-# Kernel Source
+# Kernel source
 TARGET_KERNEL_SOURCE  := kernel/asus/sdm660
 TARGET_KERNEL_VERSION := 4.19
 
-# Toolchain - Clang + LLD
-KERNEL_CC              := CC=clang
-KERNEL_LD              := LD=ld.lld
-TARGET_KERNEL_CLANG_VERSION := r563880c
-
-# Clang дополнительные флаги для релиза
-TARGET_KERNEL_CLANG_COMPILE := true
+# Kernel toolchain (Clang + LLD)
+# KERNEL_CC не задаём: kernel.mk сам подставит CC="ccache clang"
+TARGET_KERNEL_CLANG_COMPILE        := true
 TARGET_KERNEL_CROSS_COMPILE_PREFIX := aarch64-linux-gnu-
 
-# LTO через Clang
-KERNEL_EXTRA_FLAGS := \
-    LOCALVERSION="-Ratibor_LTS" \
-    LTO=thin
+# Kernel host tools (extract-cert, sign-file) need OpenSSL with the ENGINE API.
+# Arch/CachyOS ship OpenSSL 4.x without it, so use the side-by-side openssl-1.1.
+# Applied only if openssl-1.1 is installed on the build host.
+ifneq ($(wildcard /usr/include/openssl-1.1/openssl/engine.h),)
+TARGET_KERNEL_ADDITIONAL_FLAGS += \
+    CPATH="/usr/include/openssl-1.1:/usr/include" \
+    HOSTLDFLAGS="-L/usr/lib/openssl-1.1 -fuse-ld=lld"
+endif
 
-# Отключить генерацию debug символов
-KERNEL_EXTRA_FLAGS += \
-    CONFIG_DEBUG_INFO=n \
-    CONFIG_DEBUG_INFO_DWARF4=n
+# Kernel version suffix
+TARGET_KERNEL_ADDITIONAL_FLAGS += LOCALVERSION="-Ratibor_LTS_ReBased"
 
-# Дополнительные оптимизации линковщика
-KERNEL_EXTRA_FLAGS += \
-    AR=llvm-ar \
-    NM=llvm-nm \
-    OBJCOPY=llvm-objcopy \
-    OBJDUMP=llvm-objdump \
-    STRIP=llvm-strip \
-    OBJSIZE=llvm-size \
-    READELF=llvm-readelf \
-    HOSTAR=llvm-ar \
-    HOSTNM=llvm-nm
-
-# Build Info
+# Kernel build info
 TARGET_KERNEL_BUILD_HOST := beastmachine
 TARGET_KERNEL_BUILD_USER := SonicBSV
 
 # GPS
 BOARD_VENDOR_QCOM_GPS_LOC_API_HARDWARE := default
-GNSS_HIDL_VERSION := 2.1
-LOC_HIDL_VERSION := 4.0
 
 # HIDL
 DEVICE_MANIFEST_FILE := $(COMMON_PATH)/manifest.xml
@@ -176,7 +203,7 @@ TARGET_INIT_VENDOR_LIB := //$(COMMON_PATH):libinit_sdm660
 TARGET_RECOVERY_DEVICE_MODULES := libinit_sdm660
 
 # Lineage Health
-TARGET_HEALTH_CHARGING_CONTROL_CHARGING_PATH := /sys/class/power_supply/battery/charging_enabled)
+TARGET_HEALTH_CHARGING_CONTROL_SUPPORTS_BYPASS := false
 
 # LMKD
 TARGET_LMKD_STATS_LOG := true
@@ -213,8 +240,6 @@ TARGET_COPY_OUT_VENDOR := vendor
 
 AB_OTA_UPDATER := false
 
-BOARD_ROOT_EXTRA_SYMLINKS := \
-    /mnt/vendor/persist:/persist
 
 # Platform
 TARGET_BOARD_PLATFORM := sdm660
@@ -238,6 +263,13 @@ TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 TARGET_RECOVERY_UPDATER_LIBS := librecovery_updater_asus
 TARGET_RELEASETOOLS_EXTENSIONS := $(COMMON_PATH)
 
+# Evaluate after device configuration, as the previous Android.mk did.
+SOONG_CONFIG_NAMESPACES += asus_recovery
+SOONG_CONFIG_asus_recovery += uses_bootdevice_path
+SOONG_CONFIG_asus_recovery_uses_bootdevice_path = $(if $(TARGET_PLATFORM_DEVICE_BASE),true,false)
+
+
+# ============================================================
 # RIL
 ENABLE_VENDOR_RIL_SERVICE := true
 
@@ -253,9 +285,6 @@ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(COMMON_PATH)/sepolicy/private
 # Устройство изначально поставлялось с Android 8.1 (API 27)
 # Vendor freeze зафиксирован на уровне Android 13 (API 33)
 BOARD_SHIPPING_API_LEVEL := 33
-
-# Soong namespaces
-PRODUCT_SOONG_NAMESPACES += $(COMMON_PATH)
 
 # USB
 TARGET_QTI_USB_SUPPORTS_AUDIO_ACCESSORY := true

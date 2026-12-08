@@ -1,27 +1,24 @@
 # ═══════════════════════════════════════════════════════════════
-# ZRAM SERVICES — UNIVERSAL 3/4/6 GB — ANDROID 13/14
+# ZRAM SERVICES — UNIVERSAL 3/4/6 GB — ANDROID 13
+# Значения vendor.zram.* выставляет libinit (init_sdm660.cpp)
 # ═══════════════════════════════════════════════════════════════
 
-service zram_config /vendor/bin/init.zram.sh
-    class main
+service zram_config /vendor/bin/init.zram.sh size=${vendor.zram.size:-} algo=${vendor.zram.comp_algorithm:-}
     user root
     group root system
     oneshot
     disabled
+    seclabel u:r:zram_config:s0
 
-service zram_vm_tune /vendor/bin/init.zram_vm.sh
-    class main
+service zram_vm_tune /vendor/bin/init.zram_vm.sh ${vendor.zram.swappiness:-}
     user root
     group root system
     oneshot
     disabled
-
-# ═══════════════════════════════════════════════════════════════
-# ZRAM TRIGGERS
-# ═══════════════════════════════════════════════════════════════
+    seclabel u:r:zram_config:s0
 
 on post-fs-data
-    start zram_config
-
-on property:vendor.zram.configured=1
-    start zram_vm_tune
+    wait /sys/block/zram0/disksize 3
+    wait /dev/block/zram0 3
+    exec_start zram_config
+    exec_start zram_vm_tune

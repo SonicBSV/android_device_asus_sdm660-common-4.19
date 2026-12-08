@@ -5942,14 +5942,23 @@ int platform_set_voice_volume(void *platform, int volume)
     const char *mixer_ctl_name = "Voice Rx Gain";
     const char *mute_mixer_ctl_name = "Voice Rx Device Mute";
     int vol_index = 0, ret = 0;
-    long set_values[ ] = {0,
-                          ALL_SESSION_VSID,
-                          DEFAULT_VOLUME_RAMP_DURATION_MS};
+    long set_values[] = {0,
+                         ALL_SESSION_VSID,
+                         DEFAULT_VOLUME_RAMP_DURATION_MS};
 
-    // Voice volume levels are mapped to adsp volume levels as follows.
-    // 100 -> 5, 80 -> 4, 60 -> 3, 40 -> 2, 20 -> 1  0 -> 0
-    // But this values don't changed in kernel. So, below change is need.
-    vol_index = (int)percent_to_index(volume, MIN_VOL_INDEX, my_data->max_vol_index);
+    /* Защита от нулевого max_vol_index */
+    int max_index = (my_data->max_vol_index > 0) ? my_data->max_vol_index : 5;
+
+    /* 
+     * ИСПРАВЛЕНИЕ ИНВЕРСИИ QUALCOMM:
+     * В Q6 CVD шаг 0 = МАКСИМУМ (0 dB), а шаг 5 = МИНИМУМ (-20 dB).
+     * Инвертируем процент (100 - volume), чтобы качелька работала в правильную сторону!
+     */
+    vol_index = ((100 - volume) * max_index) / 100;
+    
+    if (vol_index < 0) vol_index = 0;
+    if (vol_index > max_index) vol_index = max_index;
+
     set_values[0] = vol_index;
 
     ctl = mixer_get_ctl_by_name(adev->mixer, mixer_ctl_name);
@@ -5958,24 +5967,17 @@ int platform_set_voice_volume(void *platform, int volume)
               __func__, mixer_ctl_name);
         return -EINVAL;
     }
-    ALOGV("%s: Setting voice volume index: %ld", __func__, set_values[0]);
+    ALOGI("%s: Applying Voice Volume: %d%% -> QCOM Attenuation Step [%ld / %d]", 
+          __func__, volume, set_values[0], max_index);
     mixer_ctl_set_array(ctl, set_values, ARRAY_SIZE(set_values));
 
-    // Send mute command in case volume index is max since indexes are inverted
-    // for mixer controls.
-    if (vol_index == my_data->max_vol_index)
-        set_values[0] = 1;
-    else
-        set_values[0] = 0;
+    /* Мьютим устройство только если звук сброшен в абсолютный 0 */
+    set_values[0] = (volume == 0) ? 1 : 0;
 
     ctl = mixer_get_ctl_by_name(adev->mixer, mute_mixer_ctl_name);
-    if (!ctl) {
-        ALOGE("%s: Could not get ctl for mixer cmd - %s",
-              __func__, mute_mixer_ctl_name);
-        return -EINVAL;
+    if (ctl) {
+        mixer_ctl_set_array(ctl, set_values, ARRAY_SIZE(set_values));
     }
-    ALOGV("%s: Setting RX Device Mute to: %ld", __func__, set_values[0]);
-    mixer_ctl_set_array(ctl, set_values, ARRAY_SIZE(set_values));
 
     if (my_data->csd != NULL) {
         ret = my_data->csd->volume(ALL_SESSION_VSID, volume,
@@ -5984,6 +5986,7 @@ int platform_set_voice_volume(void *platform, int volume)
             ALOGE("%s: csd_volume error %d", __func__, ret);
         }
     }
+
     return ret;
 }
 

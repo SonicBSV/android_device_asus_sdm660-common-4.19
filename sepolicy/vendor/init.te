@@ -59,3 +59,6 @@ allow init proc_sched:file rw_file_perms;
 allow init proc_tpd_gesture:file { open write };
 
 allow init cgroup_v2:file { write open };
+
+# Fix ADB search denial on early boot
+allow init adb_data_file:dir r_dir_perms;

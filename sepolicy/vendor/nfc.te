@@ -11,3 +11,6 @@ allow nfc ctl_start_prop:property_service set;
 
 allow nfc nfc_vendor_data_file:file { create write open read setattr };
 allow nfc nfc_vendor_data_file:dir { search add_name write };
+
+# Fix NFC XML relabeling
+allow nfc nfc_data_file:file { relabelfrom relabelto };

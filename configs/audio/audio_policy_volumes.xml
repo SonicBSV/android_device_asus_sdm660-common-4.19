@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+     ASUS X00TD/X01BD Audio Policy Volumes Configuration
+     Target: crDroid Android 13/14 (Parser Version 7.0 compliant)
+     Volume steps: 14 Call steps / 25 Media steps (Fixed Noise Gate & Curves)
+-->
+<volumes version="7.0">
+
+    <!-- ========== VOLUME CURVES FOR VOICE CALL (Fixed Noise Gate -18dB min limit) ========== -->
+    <volume stream="AUDIO_STREAM_VOICE_CALL" deviceCategory="DEVICE_CATEGORY_EARPIECE">
+        <point>0,-1800</point>
+        <point>25,-1300</point>
+        <point>50,-800</point>
+        <point>75,-400</point>
+        <point>100,0</point>
+    </volume>
+    
+    <volume stream="AUDIO_STREAM_VOICE_CALL" deviceCategory="DEVICE_CATEGORY_SPEAKER">
+        <point>0,-1600</point>
+        <point>25,-1200</point>
+        <point>50,-700</point>
+        <point>75,-300</point>
+        <point>100,0</point>
+    </volume>
+    
+    <volume stream="AUDIO_STREAM_VOICE_CALL" deviceCategory="DEVICE_CATEGORY_HEADSET">
+        <point>0,-2000</point>
+        <point>25,-1500</point>
+        <point>50,-900</point>
+        <point>75,-400</point>
+        <point>100,0</point>
+    </volume>
+    
+    <volume stream="AUDIO_STREAM_VOICE_CALL" deviceCategory="DEVICE_CATEGORY_EXT_MEDIA">
+        <point>0,-2000</point>
+        <point>25,-1500</point>
+        <point>50,-900</point>
+        <point>75,-400</point>
+        <point>100,0</point>
+    </volume>
+
+    <!-- ========== VOLUME CURVES FOR MUSIC & MEDIA (Perfect 6-point log curve for 25 steps) ========== -->
+    <volume stream="AUDIO_STREAM_MUSIC" deviceCategory="DEVICE_CATEGORY_SPEAKER">
+        <point>1,-3200</point>
+        <point>20,-2400</point>
+        <point>40,-1600</point>
+        <point>60,-1000</point>
+        <point>80,-500</point>
+        <point>100,0</point>
+    </volume>
+    
+    <volume stream="AUDIO_STREAM_MUSIC" deviceCategory="DEVICE_CATEGORY_HEADSET">
+        <point>1,-3200</point>
+        <point>20,-2400</point>
+        <point>40,-1600</point>
+        <point>60,-1000</point>
+        <point>80,-500</point>
+        <point>100,0</point>
+    </volume>
+    
+    <volume stream="AUDIO_STREAM_MUSIC" deviceCategory="DEVICE_CATEGORY_EARPIECE">
+        <point>1,-3200</point>
+        <point>20,-2400</point>
+        <point>40,-1600</point>
+        <point>60,-1000</point>
+        <point>80,-500</point>
+        <point>100,0</point>
+    </volume>
+    
+    <volume stream="AUDIO_STREAM_MUSIC" deviceCategory="DEVICE_CATEGORY_EXT_MEDIA">
+        <point>1,-3200</point>
+        <point>20,-2400</point>
+        <point>40,-1600</point>
+        <point>60,-1000</point>
+        <point>80,-500</point>
+        <point>100,0</point>
+    </volume>
+
+    <!-- ========== SYSTEM SOUNDS ========== -->
+    <volume stream="AUDIO_STREAM_SYSTEM" deviceCategory="DEVICE_CATEGORY_HEADSET">
+        <point>1,-4500</point>
+        <point>33,-3000</point>
+        <point>66,-1500</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_SYSTEM" deviceCategory="DEVICE_CATEGORY_SPEAKER">
+        <point>1,-4500</point>
+        <point>33,-3000</point>
+        <point>66,-1500</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_SYSTEM" deviceCategory="DEVICE_CATEGORY_EARPIECE">
+        <point>1,-4500</point>
+        <point>33,-3000</point>
+        <point>66,-1500</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_SYSTEM" deviceCategory="DEVICE_CATEGORY_EXT_MEDIA">
+        <point>1,-4500</point>
+        <point>33,-3000</point>
+        <point>66,-1500</point>
+        <point>100,0</point>
+    </volume>
+
+    <!-- ========== RING ========== -->
+    <volume stream="AUDIO_STREAM_RING" deviceCategory="DEVICE_CATEGORY_HEADSET">
+        <point>1,-3500</point>
+        <point>33,-2200</point>
+        <point>66,-1000</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_RING" deviceCategory="DEVICE_CATEGORY_SPEAKER">
+        <point>1,-3500</point>
+        <point>33,-2200</point>
+        <point>66,-1000</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_RING" deviceCategory="DEVICE_CATEGORY_EARPIECE">
+        <point>1,-3500</point>
+        <point>33,-2200</point>
+        <point>66,-1000</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_RING" deviceCategory="DEVICE_CATEGORY_EXT_MEDIA">
+        <point>1,-3500</point>
+        <point>33,-2200</point>
+        <point>66,-1000</point>
+        <point>100,0</point>
+    </volume>
+
+    <!-- ========== ALARM ========== -->
+    <volume stream="AUDIO_STREAM_ALARM" deviceCategory="DEVICE_CATEGORY_HEADSET">
+        <point>1,-3500</point>
+        <point>33,-2200</point>
+        <point>66,-1000</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_ALARM" deviceCategory="DEVICE_CATEGORY_SPEAKER">
+        <point>1,-3500</point>
+        <point>33,-2200</point>
+        <point>66,-1000</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_ALARM" deviceCategory="DEVICE_CATEGORY_EARPIECE">
+        <point>1,-3500</point>
+        <point>33,-2200</point>
+        <point>66,-1000</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_ALARM" deviceCategory="DEVICE_CATEGORY_EXT_MEDIA">
+        <point>1,-3500</point>
+        <point>33,-2200</point>
+        <point>66,-1000</point>
+        <point>100,0</point>
+    </volume>
+
+    <!-- ========== NOTIFICATION ========== -->
+    <volume stream="AUDIO_STREAM_NOTIFICATION" deviceCategory="DEVICE_CATEGORY_HEADSET">
+        <point>1,-3500</point>
+        <point>33,-2200</point>
+        <point>66,-1000</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_NOTIFICATION" deviceCategory="DEVICE_CATEGORY_SPEAKER">
+        <point>1,-3500</point>
+        <point>33,-2200</point>
+        <point>66,-1000</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_NOTIFICATION" deviceCategory="DEVICE_CATEGORY_EARPIECE">
+        <point>1,-3500</point>
+        <point>33,-2200</point>
+        <point>66,-1000</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_NOTIFICATION" deviceCategory="DEVICE_CATEGORY_EXT_MEDIA">
+        <point>1,-3500</point>
+        <point>33,-2200</point>
+        <point>66,-1000</point>
+        <point>100,0</point>
+    </volume>
+
+    <!-- ========== BLUETOOTH SCO ========== -->
+    <volume stream="AUDIO_STREAM_BLUETOOTH_SCO" deviceCategory="DEVICE_CATEGORY_HEADSET">
+        <point>0,-3500</point>
+        <point>33,-2200</point>
+        <point>66,-1000</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_BLUETOOTH_SCO" deviceCategory="DEVICE_CATEGORY_SPEAKER">
+        <point>0,-2400</point>
+        <point>33,-1600</point>
+        <point>66,-800</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_BLUETOOTH_SCO" deviceCategory="DEVICE_CATEGORY_EARPIECE">
+        <point>0,-2400</point>
+        <point>33,-1600</point>
+        <point>66,-800</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_BLUETOOTH_SCO" deviceCategory="DEVICE_CATEGORY_EXT_MEDIA">
+        <point>0,-3500</point>
+        <point>33,-2200</point>
+        <point>66,-1000</point>
+        <point>100,0</point>
+    </volume>
+
+    <!-- ========== DTMF ========== -->
+    <volume stream="AUDIO_STREAM_DTMF" deviceCategory="DEVICE_CATEGORY_HEADSET">
+        <point>1,-4500</point>
+        <point>33,-3000</point>
+        <point>66,-1500</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_DTMF" deviceCategory="DEVICE_CATEGORY_SPEAKER">
+        <point>1,-4500</point>
+        <point>33,-3000</point>
+        <point>66,-1500</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_DTMF" deviceCategory="DEVICE_CATEGORY_EARPIECE">
+        <point>1,-4500</point>
+        <point>33,-3000</point>
+        <point>66,-1500</point>
+        <point>100,0</point>
+    </volume>
+    <volume stream="AUDIO_STREAM_DTMF" deviceCategory="DEVICE_CATEGORY_EXT_MEDIA">
+        <point>1,-4500</point>
+        <point>33,-3000</point>
+        <point>66,-1500</point>
+        <point>100,0</point>
+    </volume>
+
+</volumes>

@@ -1,0 +1,6 @@
+dontaudit untrusted_app media_rw_data_file:file { relabelfrom };
+dontaudit untrusted_app proc_tty_drivers:file { read };
+dontaudit untrusted_app qemu_hw_prop:file { read };
+dontaudit untrusted_app qemu_sf_lcd_density_prop:file { read };
+dontaudit untrusted_app serialno_prop:file { read };
+dontaudit untrusted_app proc:file { read };

@@ -1,13 +1,13 @@
 /*
- * ASUS X00TD/X01BD — UNIVERSAL ANDROID 13/14 — 2025
- * RAM variants: 3GB / 4GB / 6GB ONLY
- * Optimized for eMMC + LPDDR4x + SDM660
+ * ASUS X00TD/X01BD (sdm660-common) — libinit, Syberia-T (Android 13)
+ * RAM-профили: 3 / 4 / 6 ГБ
  */
 
-#include <cstdlib>
+#include <cstdint>
+#include <cstring>
 #include <fstream>
 #include <string>
-#include <unistd.h>
+
 #include <sys/sysinfo.h>
 
 #include <android-base/logging.h>
@@ -19,24 +19,51 @@
 #include "property_service.h"
 #include "vendor_init.h"
 
-using std::string;
+struct RamProfile {
+    const char* name;
 
-/* Dalvik VM */
-static string heapstartsize, heapgrowthlimit, heapsize;
-static string heaptargetutilization, heapminfree, heapmaxfree;
+    /* Dalvik */
+    const char* heapstartsize;
+    const char* heapgrowthlimit;
+    const char* heapsize;
+    const char* heaptargetutilization;
+    const char* heapminfree;
+    const char* heapmaxfree;
 
-/* ZRAM */
-static string zram_size, zram_streams, zram_swappiness, zram_algo;
+    /* ZRAM */
+    const char* zram_size;
+    const char* swappiness;
 
-/* LMKD */
-static string lmk_psi_partial, lmk_psi_complete, lmk_swap_util;
-static string lmk_thrashing_limit, lmk_thrashing_decay;
-static string lmk_kill_heaviest, lmk_kill_timeout;
-static string lmk_upgrade_pressure, lmk_downgrade_pressure;
-static string lmk_filecache_min, lmk_low_ram;
+    /* LMKD */
+    const char* psi_partial_stall_ms;
+    const char* psi_complete_stall_ms;
+    const char* thrashing_limit;
+    const char* thrashing_limit_decay;
+    const char* kill_heaviest_task;
+    const char* kill_timeout_ms;
+    const char* filecache_min_kb;
+};
 
-/* RAM variant identifier */
-static string ram_variant;
+static const RamProfile kProfile6GB = {
+    "6GB",
+    "16m", "256m", "512m", "0.5", "8m", "48m",
+    "2684354560", "60",                 // zram 2.5 ГБ, swappiness 60
+    "100", "700", "60", "20", "false", "100", "153600",
+};
+
+static const RamProfile kProfile4GB = {
+    "4GB",
+    "8m", "256m", "512m", "0.6", "4m", "32m",
+    "2147483648", "80",                 // zram 2 ГБ, swappiness 80
+    "80", "600", "50", "15", "true", "80", "102400",
+};
+
+static const RamProfile kProfile3GB = {
+    "3GB",
+    "8m", "192m", "384m", "0.75", "2m", "8m",   // TODO: сверить с phone-xxhdpi-3072-dalvik-heap.mk
+    "1610612736", "100",                // zram 1.5 ГБ, swappiness 100
+    "70", "500", "30", "10", "true", "50", "51200",
+};
 
 static void property_override(const char* prop, const char* value, bool add = true)
 {
@@ -48,264 +75,112 @@ static void property_override(const char* prop, const char* value, bool add = tr
     }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
- * PSI AVAILABILITY CHECK — Критично для Android 14+
- * ═══════════════════════════════════════════════════════════════════ */
-static bool is_psi_available()
+/* MemTotal из sysinfo; при ошибке берём самый консервативный (3 ГБ) профиль.
+ * Пороги: 3ГБ-модель показывает ~2699 МБ (проверено), для 4/6 ГБ значения не измерены. */
+static const RamProfile& select_profile()
 {
-    std::ifstream psi_file("/proc/pressure/memory");
-    return psi_file.good();
+    struct sysinfo si {};
+    long ram_mb = 0;
+    if (sysinfo(&si) == 0)
+        ram_mb = (long)(((uint64_t)si.totalram * si.mem_unit) >> 20);
+
+    LOG(INFO) << "SDM660-X00TD/X01BD: detected RAM " << ram_mb << " MB";
+
+    if (ram_mb >= 5000) return kProfile6GB;
+    if (ram_mb >= 3400) return kProfile4GB;
+    return kProfile3GB;
 }
 
-static void configure_by_ram()
+static void set_ram_variant(const RamProfile& p)
 {
-    struct sysinfo sys {};
-    sysinfo(&sys);
-    const long ram_mb = (sys.totalram * sys.mem_unit) / (1024L * 1024L);
-
-    LOG(INFO) << "SDM660-X00TD/X01BD: Detected RAM: " << ram_mb << " MB";
-
-    if (ram_mb >= 5000) {
-        /* ═══════════════════════════════════════════════════════════
-         *  6 GB PROFILE
-         * ═══════════════════════════════════════════════════════════ */
-        ram_variant = "6GB";
-        LOG(INFO) << "Applying 6GB RAM profile";
-
-        heapstartsize = "16m";
-        heapgrowthlimit = "256m";
-        heapsize = "512m";
-        heaptargetutilization = "0.5";
-        heapminfree = "8m";
-        heapmaxfree = "48m";
-
-        zram_size = "2684354560";       // 2.5 GB
-        zram_streams = "8";
-        zram_swappiness = "100";
-        zram_algo = "lz4";
-
-        lmk_psi_partial = "100";
-        lmk_psi_complete = "700";
-        lmk_swap_util = "100";
-        lmk_thrashing_limit = "60";
-        lmk_thrashing_decay = "20";
-        lmk_kill_heaviest = "false";
-        lmk_kill_timeout = "100";
-        lmk_upgrade_pressure = "100";
-        lmk_downgrade_pressure = "60";
-        lmk_filecache_min = "153600";   // 150 MB
-        lmk_low_ram = "false";
-
-    } else if (ram_mb >= 3400) {
-        /* ═══════════════════════════════════════════════════════════
-         *  4 GB PROFILE
-         * ═══════════════════════════════════════════════════════════ */
-        ram_variant = "4GB";
-        LOG(INFO) << "Applying 4GB RAM profile";
-
-        heapstartsize = "8m";
-        heapgrowthlimit = "256m";
-        heapsize = "512m";
-        heaptargetutilization = "0.6";
-        heapminfree = "4m";
-        heapmaxfree = "32m";
-
-        zram_size = "2147483648";       // 2 GB
-        zram_streams = "8";
-        zram_swappiness = "100";
-        zram_algo = "lz4";
-
-        lmk_psi_partial = "80";
-        lmk_psi_complete = "600";
-        lmk_swap_util = "100";
-        lmk_thrashing_limit = "50";
-        lmk_thrashing_decay = "15";
-        lmk_kill_heaviest = "true";
-        lmk_kill_timeout = "80";
-        lmk_upgrade_pressure = "100";
-        lmk_downgrade_pressure = "50";
-        lmk_filecache_min = "102400";   // 100 MB
-        lmk_low_ram = "false";
-
-    } else {
-        /* ═══════════════════════════════════════════════════════════
-         *  3 GB PROFILE
-         * ═══════════════════════════════════════════════════════════ */
-        ram_variant = "3GB";
-        LOG(INFO) << "Applying 3GB RAM profile";
-
-        heapstartsize = "8m";
-        heapgrowthlimit = "192m";
-        heapsize = "384m";
-        heaptargetutilization = "0.75";
-        heapminfree = "2m";
-        heapmaxfree = "8m";
-
-        zram_size = "1610612736";       // 1.5 GB
-        zram_streams = "4";             // Меньше потоков для слабой конфигурации
-        zram_swappiness = "100";
-        zram_algo = "lz4";
-
-        lmk_psi_partial = "70";
-        lmk_psi_complete = "500";
-        lmk_swap_util = "100";
-        lmk_thrashing_limit = "30";
-        lmk_thrashing_decay = "10";
-        lmk_kill_heaviest = "true";
-        lmk_kill_timeout = "50";
-        lmk_upgrade_pressure = "100";
-        lmk_downgrade_pressure = "30";
-        lmk_filecache_min = "51200";    // 50 MB
-        lmk_low_ram = "true";           // Включаем low_ram для 3GB
-    }
-    
-    property_override("ro.boot.hardware.ram", ram_variant.c_str());
+    property_override("ro.vendor.ram.variant", p.name);
+    /* Совместимость: убрать после проверки, что читателей нет (grep ro.boot.hardware.ram) */
+    property_override("ro.boot.hardware.ram", p.name);
 }
 
-static void NFC_check()
+static void detect_nfc()
 {
-    const char* nfc_path = "/proc/NFC_CHECK";
-    std::ifstream infile;
+    /* Без ожидания: init однопоточный, а драйвер ядра либо уже создал узел, либо нет. */
+    std::ifstream f("/proc/NFC_CHECK");
     std::string line;
-    int retries = 30;
+    bool nfc = f.good() && std::getline(f, line) &&
+               line.find("SUPPORTED") != std::string::npos &&
+               line.find("NOT") == std::string::npos &&
+               line.find("UNSUPPORTED") == std::string::npos;
 
-    while (retries-- > 0) {
-        infile.open(nfc_path);
-        if (infile.is_open())
-            break;
-        usleep(100000);
-    }
-
-    if (infile.is_open() && getline(infile, line)) {
-        infile.close();
-        
-        if (line.find("SUPPORTED") != std::string::npos) {
-            property_override("ro.hq.support.nfc", "1");
-            property_override("ro.boot.product.hardware.sku", "NFC");
-            property_override("persist.sys.nfc.supported", "true");
-            LOG(INFO) << "NFC: Hardware detected - ENABLED";
-        } else {
-            property_override("ro.hq.support.nfc", "0");
-            property_override("ro.boot.product.hardware.sku", "");
-            property_override("persist.sys.nfc.supported", "false");
-            LOG(INFO) << "NFC: Not present - DISABLED";
-        }
-    } else {
-        property_override("ro.hq.support.nfc", "0");
-        property_override("ro.boot.product.hardware.sku", "");
-        property_override("persist.sys.nfc.supported", "false");
-        LOG(INFO) << "NFC: Detection failed - DISABLED";
-    }
+    property_override("ro.hq.support.nfc", nfc ? "1" : "0");
+    property_override("ro.boot.product.hardware.sku", nfc ? "NFC" : "");
+    property_override("persist.sys.nfc.supported", nfc ? "true" : "false");
+    LOG(INFO) << "NFC: " << (nfc ? "detected" : "not detected");
 }
 
-static void set_dalvik_properties()
+static void set_dalvik_properties(const RamProfile& p)
 {
-    property_override("dalvik.vm.heapstartsize", heapstartsize.c_str());
-    property_override("dalvik.vm.heapgrowthlimit", heapgrowthlimit.c_str());
-    property_override("dalvik.vm.heapsize", heapsize.c_str());
-    property_override("dalvik.vm.heaptargetutilization", heaptargetutilization.c_str());
-    property_override("dalvik.vm.heapminfree", heapminfree.c_str());
-    property_override("dalvik.vm.heapmaxfree", heapmaxfree.c_str());
-    
-    /* DEX2OAT оптимизации */
+    property_override("dalvik.vm.heapstartsize", p.heapstartsize);
+    property_override("dalvik.vm.heapgrowthlimit", p.heapgrowthlimit);
+    property_override("dalvik.vm.heapsize", p.heapsize);
+    property_override("dalvik.vm.heaptargetutilization", p.heaptargetutilization);
+    property_override("dalvik.vm.heapminfree", p.heapminfree);
+    property_override("dalvik.vm.heapmaxfree", p.heapmaxfree);
     property_override("dalvik.vm.dex2oat-threads", "4");
-    property_override("dalvik.vm.dex2oat64.enabled", "true");
-    property_override("dalvik.vm.usejit", "true");
-    property_override("dalvik.vm.usejitprofiles", "true");
-    
-    /* Экономия места и памяти при компиляции */
     property_override("dalvik.vm.dex2oat-minidebuginfo", "false");
     property_override("dalvik.vm.minidebuginfo", "false");
 }
 
-static void set_zram_properties()
+static void set_zram_properties(const RamProfile& p)
 {
-    property_override("vendor.zram.size", zram_size.c_str());
-    property_override("vendor.zram.streams", zram_streams.c_str());
-    property_override("vendor.zram.swappiness", zram_swappiness.c_str());
-    property_override("vendor.zram.comp_algorithm", zram_algo.c_str());
-    property_override("vendor.zram.enabled", "true");
-    
-    /* Откладываем writeback (у нас eMMC — writeback ВРЕДЕН) */
-    property_override("ro.zram.mark_idle_delay_mins", "60");
-    property_override("ro.zram.first_wb_delay_mins", "1440");   // 24 часа
-    property_override("ro.zram.periodic_wb_delay_hours", "168"); // 7 дней
+    /* Значения подставляет init в аргументы сервисов zram_config / zram_vm_tune
+     * (см. init.zram.rc). Сами скрипты свойства не читают. Writeback исключён. */
+    property_override("vendor.zram.size", p.zram_size);
+    property_override("vendor.zram.swappiness", p.swappiness);
+    property_override("vendor.zram.comp_algorithm", "lz4");
 }
 
-static void set_lmkd_properties()
+static void set_lmkd_properties(const RamProfile& p)
 {
-    /* КРИТИЧНО: проверяем доступность PSI */
-    bool psi_enabled = is_psi_available();
-    
-    if (psi_enabled) {
+    if (std::ifstream("/proc/pressure/memory").good()) {
         property_override("ro.lmk.use_psi", "true");
         property_override("ro.lmk.use_minfree_levels", "false");
-        LOG(INFO) << "LMKD: PSI enabled";
+        LOG(INFO) << "LMKD: PSI available";
     } else {
         property_override("ro.lmk.use_psi", "false");
         property_override("ro.lmk.use_minfree_levels", "true");
         LOG(WARNING) << "LMKD: PSI not available, falling back to minfree";
     }
-    
-    property_override("ro.lmk.psi_partial_stall_ms", lmk_psi_partial.c_str());
-    property_override("ro.lmk.psi_complete_stall_ms", lmk_psi_complete.c_str());
-    property_override("ro.lmk.swap_util_max", lmk_swap_util.c_str());
-    property_override("ro.lmk.thrashing_limit", lmk_thrashing_limit.c_str());
-    property_override("ro.lmk.thrashing_limit_decay", lmk_thrashing_decay.c_str());
-    property_override("ro.lmk.kill_heaviest_task", lmk_kill_heaviest.c_str());
-    property_override("ro.lmk.kill_timeout_ms", lmk_kill_timeout.c_str());
-    property_override("ro.lmk.upgrade_pressure", lmk_upgrade_pressure.c_str());
-    property_override("ro.lmk.downgrade_pressure", lmk_downgrade_pressure.c_str());
-    property_override("ro.lmk.filecache_min_kb", lmk_filecache_min.c_str());
 
-    /* Фиксированные параметры */
-    property_override("ro.lmk.swap_free_low_percentage", "10");
-    property_override("ro.lmk.psi_scrit_complete_stall_ms", "400");
-    property_override("ro.lmk.critical_upgrade", "false");
+    property_override("ro.lmk.psi_partial_stall_ms", p.psi_partial_stall_ms);
+    property_override("ro.lmk.psi_complete_stall_ms", p.psi_complete_stall_ms);
+    property_override("ro.lmk.thrashing_limit", p.thrashing_limit);
+    property_override("ro.lmk.thrashing_limit_decay", p.thrashing_limit_decay);
+    property_override("ro.lmk.kill_heaviest_task", p.kill_heaviest_task);
+    property_override("ro.lmk.kill_timeout_ms", p.kill_timeout_ms);
+    property_override("ro.lmk.filecache_min_kb", p.filecache_min_kb);
     property_override("ro.lmk.stall_limit_critical", "50");
-
-    property_override("ro.lmk.low", "1001");
-    property_override("ro.lmk.medium", "800");
-    property_override("ro.lmk.critical", "0");
-
-    /* low_ram зависит от варианта RAM */
-    property_override("ro.lmk.low_ram", lmk_low_ram.c_str());
-    property_override("ro.config.low_ram", lmk_low_ram.c_str());
-
-    /* Debug off для production */
-    property_override("ro.lmk.debug", "false");
-    property_override("ro.lmk.log_stats", "false");
 }
 
 static void set_performance_properties()
 {
-    /* Surfaceflinger — backpressure ВКЛЮЧЕН для избежания tearing */
     property_override("debug.sf.latch_unsignaled", "0");
     property_override("debug.sf.disable_backpressure", "0");
     property_override("debug.sf.enable_gl_backpressure", "1");
-    
-    /* HWUI Renderer */
     property_override("debug.hwui.renderer", "skiagl");
     property_override("renderthread.skia.reduceopstasksplitting", "true");
-    
-    /* Disable unnecessary logging */
+
+    /* persist.* из libinit ненадёжен (его перекроет значение из /data/property).
+     * TODO: перенести в device.mk. Отключает traced, то есть системную трассировку Perfetto. */
     property_override("persist.traced.enable", "0");
-    property_override("persist.sys.raf.override", "false");
 }
 
-/* ═══════════════════════════════════════════════════════════════════
- * MAIN ENTRY POINT
- * ═══════════════════════════════════════════════════════════════════ */
 void vendor_load_properties()
 {
-    configure_by_ram();
-    NFC_check();
+    const RamProfile& p = select_profile();
 
-    set_dalvik_properties();
-    set_zram_properties();
-    set_lmkd_properties();
+    set_ram_variant(p);
+    detect_nfc();
+    set_dalvik_properties(p);
+    set_zram_properties(p);
+    set_lmkd_properties(p);
     set_performance_properties();
 
-    LOG(INFO) << "SDM660-X00TD/X01BD: vendor properties loaded for " 
-              << ram_variant << " variant";
+    LOG(INFO) << "SDM660-X00TD/X01BD: vendor properties loaded for " << p.name << " variant";
 }

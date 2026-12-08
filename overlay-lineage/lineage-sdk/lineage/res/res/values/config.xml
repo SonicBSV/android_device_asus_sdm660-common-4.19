@@ -66,36 +66,6 @@
          X00TD/X01BD: только качелька громкости = 64 -->
     <integer name="config_deviceHardwareKeys">64</integer>
 
-    <!-- Какие кнопки могут будить устройство -->
-    <integer name="config_deviceHardwareWakeKeys">64</integer>
-
-    <!-- Действия экранных кнопок навигации -->
-    
-    <!-- Долгое нажатие Back: 0=ничего, 10=kill app -->
-    <integer name="config_longPressOnBackBehavior">0</integer>
-    
-    <!-- Двойное нажатие Back -->
-    <integer name="config_doubleTapOnBackBehavior">0</integer>
-    
-    <!-- Долгое нажатие Home: 3=Assistant -->
-    <integer name="config_longPressOnHomeBehavior">3</integer>
-    
-    <!-- Двойное нажатие Home: 8=Last app -->
-    <integer name="config_doubleTapOnHomeBehavior">8</integer>
-    
-    <!-- Долгое нажатие Menu (если есть): 2=Recent apps -->
-    <integer name="config_longPressOnMenuBehavior">2</integer>
-    <integer name="config_doubleTapOnMenuBehavior">0</integer>
-    
-    <!-- Долгое нажатие Recent: 9=Split screen -->
-    <integer name="config_longPressOnAppSwitchBehavior">9</integer>
-    
-    <!-- Двойное нажатие Recent: 8=Last app -->
-    <integer name="config_doubleTapOnAppSwitchBehavior">8</integer>
-
-    <!-- Timeout для kill app через долгое нажатие Back -->
-    <integer name="config_backKillTimeout">1500</integer>
-
     <!-- Подсветка кнопок (нет физических кнопок навигации) -->
     <integer name="config_deviceSupportsButtonBrightnessControl">0</integer>
     <dimen name="config_buttonBrightnessSettingDefaultFloat">0.0</dimen>

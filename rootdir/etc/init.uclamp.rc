@@ -1,52 +1,60 @@
-# UCLAMP cgroup v1 configuration for SDM660/636 on Kernel 4.19
+# init.uclamp.rc — uclamp для cpuctl-групп (cgroup v1, ядро 4.19, Android 13)
+#
+# ВНИМАНИЕ: значения пишутся в /dev/cpuctl/*, но в этих группах сейчас 0 задач
+# (гипотеза: вендорный task_profiles.json без cpu-профилей). Пока задачи не
+# попадают в группы, файл на поведение не влияет.
 
 on property:vendor.post_boot.parsed=1
-    # top-app (активное приложение)
-    write /dev/cpuctl/top-app/cpu.uclamp.min 20
+    # Глобальные границы (первый сброс — на sys.boot_completed в init.qcom.rc)
+    write /proc/sys/kernel/sched_util_clamp_min 0
+    write /proc/sys/kernel/sched_util_clamp_max 1024
+
+    # top-app
+    write /dev/cpuctl/top-app/cpu.uclamp.min 15
     write /dev/cpuctl/top-app/cpu.uclamp.max 100
     write /dev/cpuctl/top-app/cpu.uclamp.latency_sensitive 1
 
-    # foreground (передний план)
-    write /dev/cpuctl/foreground/cpu.uclamp.min 5
+    # foreground
+    write /dev/cpuctl/foreground/cpu.uclamp.min 2
     write /dev/cpuctl/foreground/cpu.uclamp.max 100
     write /dev/cpuctl/foreground/cpu.uclamp.latency_sensitive 0
 
-    # foreground_window (оконный менеджер, анимации)
-    write /dev/cpuctl/foreground_window/cpu.uclamp.min 15
+    # foreground_window
+    write /dev/cpuctl/foreground_window/cpu.uclamp.min 10
     write /dev/cpuctl/foreground_window/cpu.uclamp.max 100
     write /dev/cpuctl/foreground_window/cpu.uclamp.latency_sensitive 1
 
-    # system (внутренние процессы ОС)
-    write /dev/cpuctl/system/cpu.uclamp.min 5
+    # system
+    write /dev/cpuctl/system/cpu.uclamp.min 2
     write /dev/cpuctl/system/cpu.uclamp.max 100
     write /dev/cpuctl/system/cpu.uclamp.latency_sensitive 0
 
-    # background (фоновые тяжёлые процессы)
+    # background
     write /dev/cpuctl/background/cpu.uclamp.min 0
-    write /dev/cpuctl/background/cpu.uclamp.max 40
+    write /dev/cpuctl/background/cpu.uclamp.max 30
     write /dev/cpuctl/background/cpu.uclamp.latency_sensitive 0
 
-    # system-background (системные демоны)
+    # system-background
     write /dev/cpuctl/system-background/cpu.uclamp.min 0
-    write /dev/cpuctl/system-background/cpu.uclamp.max 50
+    write /dev/cpuctl/system-background/cpu.uclamp.max 40
     write /dev/cpuctl/system-background/cpu.uclamp.latency_sensitive 0
 
-    # rt (реальное время, аудио)
-    write /dev/cpuctl/rt/cpu.uclamp.min 30
+    # rt
+    write /dev/cpuctl/rt/cpu.uclamp.min 20
     write /dev/cpuctl/rt/cpu.uclamp.max 100
     write /dev/cpuctl/rt/cpu.uclamp.latency_sensitive 1
 
-    # camera-daemon (сервис камеры)
-    write /dev/cpuctl/camera-daemon/cpu.uclamp.min 30
+    # camera-daemon
+    write /dev/cpuctl/camera-daemon/cpu.uclamp.min 20
     write /dev/cpuctl/camera-daemon/cpu.uclamp.max 100
     write /dev/cpuctl/camera-daemon/cpu.uclamp.latency_sensitive 1
 
-    # nnapi-hal (нейросети)
-    write /dev/cpuctl/nnapi-hal/cpu.uclamp.min 5
+    # nnapi-hal
+    write /dev/cpuctl/nnapi-hal/cpu.uclamp.min 2
     write /dev/cpuctl/nnapi-hal/cpu.uclamp.max 100
     write /dev/cpuctl/nnapi-hal/cpu.uclamp.latency_sensitive 0
 
-    # dex2oat (фоновый компилятор — жёсткий лимит частоты)
+    # dex2oat
     write /dev/cpuctl/dex2oat/cpu.uclamp.min 0
-    write /dev/cpuctl/dex2oat/cpu.uclamp.max 35
+    write /dev/cpuctl/dex2oat/cpu.uclamp.max 30
     write /dev/cpuctl/dex2oat/cpu.uclamp.latency_sensitive 0

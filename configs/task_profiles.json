@@ -10,121 +10,141 @@
     {
       "Name": "HighEnergySaving",
       "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "background" } }
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "background" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "background" } }
       ]
     },
     {
       "Name": "NormalPerformance",
       "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "foreground" } }
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "foreground" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "" } }
       ]
     },
     {
       "Name": "ServicePerformance",
       "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "system-background" } }
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "system-background" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "system-background" } }
       ]
     },
     {
       "Name": "HighPerformance",
       "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "top-app" } }
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "top-app" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "foreground" } }
       ]
     },
     {
       "Name": "HighPerformanceWI",
       "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "foreground" } }
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "foreground" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "foreground" } }
       ]
     },
     {
       "Name": "MaxPerformance",
       "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "top-app" } }
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "top-app" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "top-app" } }
       ]
     },
     {
       "Name": "RealtimePerformance",
       "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "top-app" } }
-      ]
-    },
-    {
-      "Name": "CameraServicePerformance",
-      "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "foreground" } }
-      ]
-    },
-    {
-      "Name": "NNApiHALPerformance",
-      "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "foreground" } }
-      ]
-    },
-    {
-      "Name": "Dex2oatPerformance",
-      "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "background" } }
-      ]
-    },
-    {
-      "Name": "LowSave",
-      "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "background" } }
-      ]
-    },
-    {
-      "Name": "ProcessCapacityLow",
-      "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "background" } }
-      ]
-    },
-    {
-      "Name": "ProcessCapacityNormal",
-      "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "" } }
-      ]
-    },
-    {
-      "Name": "ProcessCapacityHigh",
-      "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "foreground" } }
-      ]
-    },
-    {
-      "Name": "CameraPerformance",
-      "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "top-app" } }
-      ]
-    },
-    {
-      "Name": "SystemBackground",
-      "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "system-background" } }
-      ]
-    },
-    {
-      "Name": "Foreground",
-      "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "foreground" } }
-      ]
-    },
-    {
-      "Name": "Background",
-      "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "background" } }
-      ]
-    },
-    {
-      "Name": "TopApp",
-      "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "top-app" } }
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "top-app" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "rt" } }
       ]
     },
     {
       "Name": "RealTimePerformance",
       "Actions": [
-        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "top-app" } }
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "top-app" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "rt" } }
+      ]
+    },
+    {
+      "Name": "CameraServicePerformance",
+      "Actions": [
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "foreground" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "camera-daemon" } }
+      ]
+    },
+    {
+      "Name": "NNApiHALPerformance",
+      "Actions": [
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "foreground" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "nnapi-hal" } }
+      ]
+    },
+    {
+      "Name": "Dex2oatPerformance",
+      "Actions": [
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "background" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "background" } }
+      ]
+    },
+    {
+      "Name": "LowSave",
+      "Actions": [
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "background" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "background" } }
+      ]
+    },
+    {
+      "Name": "ProcessCapacityLow",
+      "Actions": [
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "background" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "background" } }
+      ]
+    },
+    {
+      "Name": "ProcessCapacityNormal",
+      "Actions": [
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "" } }
+      ]
+    },
+    {
+      "Name": "ProcessCapacityHigh",
+      "Actions": [
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "foreground" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "foreground" } }
+      ]
+    },
+    {
+      "Name": "CameraPerformance",
+      "Actions": [
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "top-app" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "top-app" } }
+      ]
+    },
+    {
+      "Name": "SystemBackground",
+      "Actions": [
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "system-background" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "system-background" } }
+      ]
+    },
+    {
+      "Name": "Foreground",
+      "Actions": [
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "foreground" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "" } }
+      ]
+    },
+    {
+      "Name": "Background",
+      "Actions": [
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "background" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "background" } }
+      ]
+    },
+    {
+      "Name": "TopApp",
+      "Actions": [
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "top-app" } },
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpu", "Path": "top-app" } }
       ]
     },
     {

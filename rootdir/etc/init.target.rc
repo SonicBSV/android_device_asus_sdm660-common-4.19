@@ -1,7 +1,7 @@
 # Copyright (c) 2013-2018, 2020, 2021 The Linux Foundation. All rights reserved.
 #
 # ASUS X00TD / X01BD — init.target.rc
-# Kernel 4.19, Android 13/14 (crDroid)
+# Kernel 4.19, Syberia-T, Android 13
 # Tuned for FBE v1 + ROLLBACK TO CGROUP V1
 
 # ─────────────────────────────────────────────────────────────
@@ -13,8 +13,6 @@ on early-init
 
     wait /dev/msm-rng 2
 
-    # Отключаем легаси-термал ядра (управление передается Userspace Thermal HAL)
-    write /sys/module/msm_thermal/parameters/enabled N
 
 
 # ─────────────────────────────────────────────────────────────
@@ -49,7 +47,7 @@ on fs
 # ─────────────────────────────────────────────────────────────
 # late-fs
 # ─────────────────────────────────────────────────────────────
-on late-fs    
+on late-fs
     mount_all --late /vendor/etc/fstab.qcom
 
 
@@ -98,7 +96,7 @@ on property:sys.shutdown.requested=*
     stop vendor.per_proxy
 
 on property:vold.decrypt=trigger_restart_framework
-    restart vendor.camera.provider
+    restart vendor.camera-provider-2-4
 
 
 # ─────────────────────────────────────────────────────────────

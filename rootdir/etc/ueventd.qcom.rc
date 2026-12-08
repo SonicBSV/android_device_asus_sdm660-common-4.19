@@ -1,42 +1,78 @@
 # Firmware
 firmware_directories /vendor/firmware/ /vendor/firmware_mnt/image/
 
+# ============================================================
 # DIAG
+# ============================================================
 /dev/diag                 0660   system     oem_2901
 
-# Graphics / KGSL
+# ============================================================
+# Graphics / KGSL / Display
+# ============================================================
 /dev/genlock              0666   system     system
 /dev/kgsl                 0666   system     system
 /dev/kgsl-3d0             0666   system     system
 /dev/ion                  0664   system     system
-/dev/membuf               0664   system     system
-/dev/dma_heap/qcom,*      0444   system     system
 /dev/mdss_rotator         0664   system     system
-/dev/synx_device          0660   root       camera
-
-# Display
 /sys/devices/platform/soc/ae00000.qcom,mdss_mdp power/control 0664 system graphics
 /sys/devices/virtual/hdcp/msm_hdcp min_level_change 0664 system graphics
 
+# ============================================================
 # WLAN
+# ============================================================
 /dev/wlan                 0660   wifi       wifi
 /dev/wcnss_wlan           0660   system     system
 /dev/wcnss_ctrl           0660   system     system
+/sys/devices/soc/a000000.qcom,wcnss-wlan/net/wlan0/queues/rx-* rps_cpus 0660 system system
+/sys/devices/soc/a000000.qcom,wcnss-wlan/net/p2p0/queues/rx-* rps_cpus  0660 system system
 
+# ============================================================
 # Audio
+# ============================================================
 /dev/wcd_dsp0_control     0660   system     audio
 /dev/wcd-dsp-glink        0660   system     audio
 /dev/audio_slimslave      0660   system     audio
 /dev/avtimer              0660   system     audio
+/dev/msm_audio_cal        0660   system     audio
+/dev/msm_rtac             0660   system     audio
+# Расширенный набор аудио-кодеков (на случай использования)
+/dev/msm_qcelp            0660   system     audio
+/dev/msm_evrc             0660   system     audio
+/dev/msm_wma              0660   system     audio
+/dev/msm_wmapro           0660   system     audio
+/dev/msm_alac             0660   system     audio
+/dev/msm_ape              0660   system     audio
+/dev/msm_amrnb            0660   system     audio
+/dev/msm_amrwb            0660   system     audio
+/dev/msm_amrwbplus        0660   system     audio
+/dev/msm_aac              0660   system     audio
+/dev/msm_multi_aac        0660   system     audio
+/dev/msm_aac_in           0660   system     audio
+/dev/msm_qcelp_in         0660   system     audio
+/dev/msm_evrc_in          0660   system     audio
+/dev/msm_amrnb_in         0660   system     audio
+/dev/msm_amrwb_in         0660   system     audio
+/dev/msm_ac3              0660   system     audio
+/dev/msm_hweffects        0660   system     audio
+/dev/msm_cad              0660   system     audio
+/dev/msm_fm               0660   system     audio
+/dev/msm_mvs              0660   system     audio
+/dev/msm_pcm_lp_dec       0660   system     audio
+/dev/msm_preproc_ctl      0660   system     audio
+/dev/msm_voicememo        0660   system     audio
 
+# ============================================================
 # Bluetooth / FM
+# ============================================================
 /dev/smd2                 0660   bluetooth  bluetooth
 /dev/smd3                 0660   bluetooth  bluetooth
 /dev/smd7                 0660   bluetooth  bluetooth
 /dev/btpower              0660   bluetooth  system
 /dev/rfcomm0              0660   bluetooth  bluetooth
 
-# --- Полный набор RIL/Modem для стабильности загрузки rmt_storage ---
+# ============================================================
+# RIL / Modem / SMD
+# ============================================================
 /dev/smd0                 0660   system     system
 /dev/smd4                 0660   system     system
 /dev/smd5                 0660   system     system
@@ -46,19 +82,20 @@ firmware_directories /vendor/firmware/ /vendor/firmware_mnt/image/
 /dev/ipa                  0660   radio      radio
 /dev/ipaNatTable          0660   radio      radio
 /dev/ipa_odl_ctl          0660   radio      radio
+/dev/ipa_adpl             0660   system     oem_2905
 /dev/wwan_ioctl           0660   radio      radio
 /dev/rmnet_ctrl           0660   usb        usb
 /dev/dpl_ctrl             0660   usb        usb
 /dev/pta                  0660   system     system
 /dev/radio0               0640   system     system
 /dev/mdm                  0660   system     radio
-
-# Возвращаем ВСЕ smdcntl порты на случай динамического опроса
 /dev/smdcntl*             0640   radio      radio
 /dev/smdcnt_rev*          0640   radio      radio
 /dev/sdioctl*             0640   radio      radio
 
+# ============================================================
 # Camera (V4L2)
+# ============================================================
 /dev/video*               0660   system     camera
 /dev/media*               0660   system     camera
 /dev/v4l-subdev*          0660   system     camera
@@ -66,67 +103,128 @@ firmware_directories /vendor/firmware/ /vendor/firmware_mnt/image/
 /dev/jpeg1                0660   system     camera
 /dev/msm_camera/*         0660   system     camera
 
-# Secure / DRM (Возвращенadsprpc-secure)
+# ============================================================
+# Secure / DRM / TEE
+# ============================================================
 /dev/qseecom              0660   system     drmrpc
 /dev/qce                  0660   system     drmrpc
 /dev/smcinvoke            0660   system     drmrpc
 /dev/pft                  0660   system     drmrpc
 /dev/adsprpc-smd          0664   system     system
 /dev/adsprpc-smd-secure   0644   system     system
+/dev/sdsprpc-smd          0660   system     system
+# Secure Processor (Widevine L1, Fingerprint TEE, Secure Payments)
+/dev/spcom                0660   system     system
+/dev/sp_kernel            0660   system     system
+/dev/sp_ssr               0660   system     system
+/dev/sp_keymaster         0660   system     system
+/dev/spdaemon_ssr         0660   system     system
+/dev/sec_nvm_*            0660   system     system
+/dev/cryptoapp            0660   system     system
+/dev/qsee_ipc_irq_spss    0660   system     drmrpc
 
-# Sensors (IIO)
+# ============================================================
+# Sensors
+# ============================================================
 /dev/iio:device*          0664   system     system
 /dev/sensors              0660   system     system
+# Native sensors (BMI160 — акселерометр/гироскоп)
+/sys/devices/virtual/input/input*   enable_int       0660  system   input
+/sys/devices/virtual/input/input*   gyro_op_mode     0660  system   input
+/sys/devices/virtual/input/input*   acc_range        0660  system   input
+/sys/devices/virtual/input/input*   acc_value        0660  system   input
+/sys/devices/virtual/input/input*   gyro_odr         0660  system   input
+/sys/devices/virtual/input/input*   fifo_data_sel    0660  system   input
+/sys/devices/virtual/input/input*   fifo_watermark   0660  system   input
+/sys/devices/virtual/input/input*   enable           0660  system   input
+/sys/devices/virtual/input/input*   acc_odr          0660  system   input
+/sys/devices/virtual/input/input*   temperature      0660  system   input
+/sys/devices/virtual/input/input*   acc_op_mode      0660  system   input
+/sys/devices/virtual/input/input*   fifo_bytecount   0660  system   input
+/sys/devices/virtual/input/input*   gyro_range       0660  system   input
+/sys/devices/virtual/input/input*   gyro_value       0660  system   input
+# Датчик приближения и освещённости (критично: экран при звонке, автояркость)
+/sys/devices/virtual/optical_sensors/proximity      ps_adc         0660    input    system
+/sys/devices/virtual/optical_sensors/proximity      ps_poll_delay  0660    input    system
+/sys/devices/virtual/optical_sensors/lightsensor    ls_auto        0660    input    system
+/sys/devices/virtual/optical_sensors/lightsensor    ls_poll_delay  0660    input    system
 
+# ============================================================
+# Touchscreen (ImproveTouch)
+# ============================================================
+/dev/hbtp_input           0660   system     system
+/dev/hbtp_vm              0660   system     system
+
+# ============================================================
 # NFC
+# ============================================================
 /dev/nfc-nci              0660   nfc        nfc
 /dev/nq-nci               0660   nfc        nfc
 
+# ============================================================
 # Fingerprint
+# ============================================================
 /dev/focaltech_fp         0660   system     system
 /dev/goodix_fp            0660   system     system
 /dev/fpsdev0              0660   system     system
 
-# Battery
+# ============================================================
+# Battery / Charger
+# ============================================================
 /dev/vm_bms               0660   system     system
 /dev/battery_data         0660   system     system
 /dev/power_state          0660   system     system
+/sys/class/power_supply/battery  battery_charging_enabled   0660    system  system
+/sys/class/power_supply/battery  charging_enabled           0660    system  system
+/sys/class/power_supply/battery  input_suspend              0660    system  system
 
+# ============================================================
 # RTC / Misc
+# ============================================================
 /dev/rtc0                 0660   system     system
 /dev/ccid_bridge          0660   system     system
 /dev/seemplog             0660   system     system
 /dev/kmsg                 0620   root       system
 
-# Subsystem restart / Remoteproc
+# ============================================================
+# Subsystem restart / Remoteproc / Ramdump
+# ============================================================
 /dev/subsys_*             0640   system     system
 /dev/remoteproc*          0640   system     system
 /dev/ramdump*             0640   system     system
+/sys/class/devcoredump/devcd* data                            0600    system  system
 
-# FRP (Оба пути: и прямой sdhci, и symlink)
+# ============================================================
+# FRP
+# ============================================================
 /dev/block/platform/soc/c0c4000.sdhci/by-name/frp       0600   system     system
 /dev/block/bootdevice/by-name/frp                       0600   system     system
 
+# ============================================================
 # UIO
+# ============================================================
 /dev/uio0                 0660   system     system
 /dev/uio1                 0660   system     system
 /dev/uio2                 0660   system     system
 
+# ============================================================
 # TTY
+# ============================================================
 /dev/ttyHSL1              0660   system     system
 /dev/ttyHS1               0660   system     system
 /dev/ttyGS0               0660   system     system
 
-# LED (без glob)
-/sys/class/leds/red      delay_on     0640    system    system
-/sys/class/leds/red      delay_off    0640    system    system
-/sys/class/leds/red      trigger      0640    system    system
-/sys/class/leds/green    delay_on     0640    system    system
-/sys/class/leds/green    delay_off    0640    system    system
-/sys/class/leds/green    trigger      0640    system    system
-/sys/class/leds/blue     delay_on     0640    system    system
-/sys/class/leds/blue     delay_off    0640    system    system
-/sys/class/leds/blue     trigger      0640    system    system
+# ============================================================
+# GNSS PPS
+# ============================================================
+/dev/pps*                  0660   gps     gps
 
-# Devcoredump
-/sys/class/devcoredump/devcd*                           data                            0600    system  system
+# ============================================================
+# LED
+# ============================================================
+/sys/class/leds/red      breath       0640    system    system
+/sys/class/leds/red      trigger      0640    system    system
+/sys/class/leds/green    breath       0640    system    system
+/sys/class/leds/green    trigger      0640    system    system
+/sys/class/leds/blue     breath       0640    system    system
+/sys/class/leds/blue     trigger      0640    system    system

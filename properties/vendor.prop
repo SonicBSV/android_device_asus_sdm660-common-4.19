@@ -17,6 +17,8 @@ persist.vendor.audio.hac.enable=false
 persist.vendor.audio_hal.dsp_bit_width_enforce_mode=24
 ro.vendor.audio.sdk.fluencetype=fluence
 ro.vendor.audio.sdk.ssr=false
+vendor.audio.dolby.ds2.enabled=false
+vendor.audio.dolby.ds2.hardbypass=false
 vendor.audio.feature.a2dp_offload.enable=false
 vendor.audio.feature.afe_proxy.enable=true
 vendor.audio.feature.anc_headset.enable=true
@@ -60,7 +62,6 @@ vendor.audio.feature.wsa.enable=false
 vendor.audio.feature.audiozoom.enable=false
 vendor.audio.feature.snd_mon.enable=true
 vendor.audio.flac.sw.decoder.24bit=true
-vendor.audio_hal.period_size=192
 vendor.audio.hw.aac.encoder=true
 vendor.audio.offload.buffer.size.kb=256
 vendor.audio.offload.gapless.enabled=true
@@ -69,7 +70,7 @@ vendor.audio.offload.multiple.enabled=false
 vendor.audio.offload.passthrough=false
 vendor.audio.offload.track.enable=true
 vendor.audio.parser.ip.buffer.size=262144
-vendor.audio.safx.pbe.enabled=false
+vendor.audio.safx.pbe.enabled=true
 vendor.audio.spkr_prot.tx.sampling_rate=48000
 vendor.audio.use.sw.alac.decoder=true
 vendor.audio.use.sw.ape.decoder=true
@@ -118,16 +119,16 @@ drm.service.enabled=true
 # ═══════════════════════════════════════════════════════════════
 # FRP (Factory Reset Protection)
 # ═══════════════════════════════════════════════════════════════
-ro.frp.pst=/dev/block/bootdevice/by-name/frp
+#ro.frp.pst=/dev/block/bootdevice/by-name/frp
 
 # ═══════════════════════════════════════════════════════════════
 # Media / Video Codec HAL
 # ═══════════════════════════════════════════════════════════════
 media.settings.xml=/vendor/etc/media_profiles_vendor.xml
 vidc.enc.target_support_bframe=1
-vendor.vidc.enc.disable_bframes=0
+vendor.vidc.enc.disable_bframes=1
 vendor.vidc.dec.enable.downscalar=1
-vendor.vidc.enc.disable.pq=true
+vendor.vidc.enc.disable.pq=false
 
 # ═══════════════════════════════════════════════════════════════
 # Network / Data HAL
@@ -198,8 +199,3 @@ sys.vendor.shutdown.waittime=500
 # На eMMC Incremental FS добавляет overhead. Отключаем.
 # Play Feature Delivery будет работать через стандартную установку.
 ro.incremental.enable=0
-
-# ═══════════════════════════════════════════════════════════════
-# Crypto
-# ═══════════════════════════════════════════════════════════════
-ro.crypto.volume.filenames_mode=aes-256-cts
