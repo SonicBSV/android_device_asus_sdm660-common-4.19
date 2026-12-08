@@ -155,7 +155,7 @@ static void configure_by_ram()
         lmk_upgrade_pressure = "100";
         lmk_downgrade_pressure = "30";
         lmk_filecache_min = "51200";    // 50 MB
-        lmk_low_ram = "true";           // Включаем low_ram для 3GB
+        lmk_low_ram = "false";         
     }
     
     property_override("ro.boot.hardware.ram", ram_variant.c_str());
@@ -208,7 +208,6 @@ static void set_dalvik_properties()
     
     /* DEX2OAT оптимизации */
     property_override("dalvik.vm.dex2oat-threads", "4");
-    property_override("dalvik.vm.dex2oat64.enabled", "true");
     property_override("dalvik.vm.usejit", "true");
     property_override("dalvik.vm.usejitprofiles", "true");
     
@@ -259,7 +258,7 @@ static void set_lmkd_properties()
 
     /* Фиксированные параметры */
     property_override("ro.lmk.swap_free_low_percentage", "10");
-    property_override("ro.lmk.psi_scrit_complete_stall_ms", "400");
+    property_override("ro.lmk.psi_critical_complete_stall_ms", "400");
     property_override("ro.lmk.critical_upgrade", "false");
     property_override("ro.lmk.stall_limit_critical", "50");
 

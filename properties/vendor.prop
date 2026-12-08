@@ -63,7 +63,7 @@ vendor.audio.feature.audiozoom.enable=false
 vendor.audio.feature.snd_mon.enable=true
 vendor.audio.flac.sw.decoder.24bit=true
 vendor.audio.hw.aac.encoder=true
-vendor.audio.offload.buffer.size.kb=128
+vendor.audio.offload.buffer.size.kb=256
 vendor.audio.offload.gapless.enabled=true
 vendor.audio.offload.multiaac.enable=true
 vendor.audio.offload.multiple.enabled=false
@@ -199,8 +199,3 @@ sys.vendor.shutdown.waittime=500
 # На eMMC Incremental FS добавляет overhead. Отключаем.
 # Play Feature Delivery будет работать через стандартную установку.
 ro.incremental.enable=0
-
-# ═══════════════════════════════════════════════════════════════
-# Crypto
-# ═══════════════════════════════════════════════════════════════
-ro.crypto.volume.filenames_mode=aes-256-cts

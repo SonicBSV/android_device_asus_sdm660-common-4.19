@@ -26,9 +26,6 @@
 # Persist
 /persist(/.*)?												u:object_r:mnt_vendor_file:s0
 
-# Power
-/(vendor|system/vendor)/bin/hw/android\.hardware\.power-service\.asus-libperfmgr u:object_r:hal_power_default_exec:s0
-
 # Sensors
 /sys/devices/virtual/input/input[0-9]+/stk3x[0-9]x-light(/.*)?						u:object_r:sysfs_input:s0
 /sys/devices/virtual/input/input[0-9]+/stk3x[0-9]x-proximity(/.*)?					u:object_r:sysfs_input:s0
@@ -82,4 +79,9 @@
 # Metadata partition contexts
 /dev/block/platform/soc/c0c4000\.sdhci/by-name/logdump    u:object_r:metadata_block_device:s0
 
-/sys/devices/virtual/graphics/fb[0-9]+/idle_time    u:object_r:vendor_sysfs_graphics:s0
+# Graphics
+/sys/devices/virtual/graphics/fb[0-9]+/idle_time    u:object_r:sysfs_graphics:s0
+
+# FUSE
+/mnt/user/0/primary    u:object_r:mnt_user_file:s0
+/mnt/pass_through/0    u:object_r:mnt_pass_through_file:s0

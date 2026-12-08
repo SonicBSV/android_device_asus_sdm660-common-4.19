@@ -23,7 +23,7 @@ TARGET_2ND_ARCH                := arm
 TARGET_2ND_ARCH_VARIANT        := armv8-a
 TARGET_2ND_CPU_ABI             := armeabi-v7a
 TARGET_2ND_CPU_VARIANT         := generic
-TARGET_2ND_CPU_VARIANT_RUNTIME := cortex-a73
+TARGET_2ND_CPU_VARIANT_RUNTIME := cortex-a53
 
 # ============================================================
 # SOONG_CONFIG для hardware/qcom-caf/sdm660/audio (namespace qtiaudio)
@@ -33,7 +33,6 @@ BOARD_SUPPORTS_OPENSOURCE_STHAL := true
 
 SOONG_CONFIG_NAMESPACES += qtiaudio
 SOONG_CONFIG_qtiaudio += \
-    feature_ext_amplifier \
     feature_extended_compress_format \
     feature_gef_support \
     feature_gki \
@@ -47,7 +46,6 @@ SOONG_CONFIG_qtiaudio += \
     feature_tfa98xx_amplifier
 
 # Из вашего BoardConfig.mk
-SOONG_CONFIG_qtiaudio_feature_ext_amplifier         := false
 SOONG_CONFIG_qtiaudio_feature_tfa98xx_amplifier     := true
 SOONG_CONFIG_qtiaudio_feature_sound_trigger         := true
 SOONG_CONFIG_qtiaudio_feature_gef_support           := true
@@ -78,6 +76,9 @@ endif
 TARGET_NO_BOOTLOADER := true
 TARGET_NO_RECOVERY   := false   # A-only с отдельным recovery разделом
 
+# Build
+BUILD_BROKEN_DUP_RULES := true
+BUILD_BROKEN_DUP_SYSPROP := true
 
 # ============================================================
 # Камера
@@ -85,11 +86,6 @@ TARGET_NO_RECOVERY   := false   # A-only с отдельным recovery разд
 
 # SDM660/636 camera HAL работает только в 32-bit режиме
 BOARD_QTI_CAMERA_32BIT_ONLY := true
-
-# Оптимизация памяти для 32-bit процессов камеры
-MALLOC_SVELTE           := true
-MALLOC_SVELTE_FOR_LIBC32 := true
-
 
 # ============================================================
 # Дисплей
@@ -102,13 +98,6 @@ TARGET_USES_HWC2                   := true
 TARGET_USES_ION                    := true
 TARGET_USES_QTI_MAPPER_2_0         := true
 TARGET_USES_QTI_MAPPER_EXTENSIONS_1_1 := true
-
-
-# ============================================================
-# DRM / Widevine
-# ============================================================
-
-TARGET_ENABLE_MEDIADRM_64 := true
 
 
 # ============================================================
@@ -209,11 +198,6 @@ KERNEL_EXTRA_FLAGS := \
     LOCALVERSION="-Ratibor_LTS_ReBased" \
     LTO=thin
 
-# Отключить генерацию debug символов
-KERNEL_EXTRA_FLAGS += \
-    CONFIG_DEBUG_INFO=n \
-    CONFIG_DEBUG_INFO_DWARF4=n
-
 # Дополнительные оптимизации линковщика
 KERNEL_EXTRA_FLAGS += \
     AR=llvm-ar \
@@ -230,14 +214,8 @@ KERNEL_EXTRA_FLAGS += \
 TARGET_KERNEL_BUILD_HOST := beastmachine
 TARGET_KERNEL_BUILD_USER := SonicBSV
 
-
-# ============================================================
-# Lineage Health
-# ============================================================
-
-$(call soong_config_set,lineage_health,charging_control_charging_path,\
-    /sys/class/power_supply/battery/charging_enabled)
-
+# Retrofit super metadata lives on the existing physical system partition.
+BOARD_KERNEL_CMDLINE += androidboot.super_partition=system
 
 # ============================================================
 # LMKD
@@ -251,7 +229,8 @@ TARGET_LMKD_STATS_LOG := true
 # ============================================================
 
 BOARD_USES_METADATA_PARTITION := true
-BOARD_ROOT_EXTRA_FOLDERS += metadata
+BOARD_METADATAIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_METADATAIMAGE_PARTITION_SIZE := 67108864       #  64 MiB
 
 # ============================================================
 # Разделы (partition layout)
@@ -263,24 +242,41 @@ BOARD_FLASH_BLOCK_SIZE := 262144
 BOARD_BOOTIMAGE_PARTITION_SIZE     := 67108864       #  64 MiB
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 67108864       #  64 MiB
 BOARD_CACHEIMAGE_PARTITION_SIZE    := 367001600      # 350 MiB
-BOARD_SYSTEMIMAGE_PARTITION_SIZE   := 4294967296     #   4 GiB
-BOARD_VENDORIMAGE_PARTITION_SIZE   := 838860800      # 800 MiB
-BOARD_USERDATAIMAGE_PARTITION_SIZE := 55490624512    #  ~52 GiB
 
 BOARD_SYSTEMIMAGE_JOURNAL_SIZE     := 0
 
-BOARD_METADATAIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE  := ext4
-BOARD_SYSTEMIMAGE_PARTITION_TYPE   := ext4
-BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE      := ext4
+BOARD_ODMIMAGE_FILE_SYSTEM_TYPE        := ext4
+BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE    := ext4
+BOARD_SYSTEMIMAGE_PARTITION_TYPE       := ext4
+BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE     := ext4
+
+# ---- Super partition block devices ----
+BOARD_SUPER_PARTITION_BLOCK_DEVICES := system vendor
+BOARD_SUPER_PARTITION_METADATA_DEVICE := system
+BOARD_SUPER_PARTITION_SIZE := 5133828096
+BOARD_SUPER_PARTITION_SYSTEM_DEVICE_SIZE := 4294967296
+BOARD_SUPER_PARTITION_VENDOR_DEVICE_SIZE := 838860800
+
+# ---- Dynamic partitions ----
+BOARD_SUPER_PARTITION_GROUPS := qti_dynamic_partitions
+BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := odm product system system_ext vendor
+BOARD_QTI_DYNAMIC_PARTITIONS_SIZE := 5129633792 # (BOARD_SUPER_PARTITION_SIZE - 4194304) 4MiB overhead
+
+# Match the vendor reservation guard so WITHOUT_RESERVED_SIZE remains effective.
+ifeq (,$(filter true, $(WITHOUT_RESERVED_SIZE) $(WITH_GAPPS)))
+BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 1000000000
+endif
+
+include vendor/lineage/config/BoardConfigReservedSize.mk
 
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
+TARGET_COPY_OUT_ODM        := odm
+TARGET_COPY_OUT_PRODUCT    := product
+TARGET_COPY_OUT_SYSTEM_EXT := system_ext
 TARGET_COPY_OUT_VENDOR     := vendor
-
-# Симлинки в корне rootfs
-BOARD_ROOT_EXTRA_SYMLINKS := \
-    /mnt/vendor/persist:/persist
 
 # Не используем A/B OTA
 AB_OTA_UPDATER := false
@@ -290,7 +286,6 @@ AB_OTA_UPDATER := false
 # Платформа
 # ============================================================
 
-TARGET_BOARD_PLATFORM  := sdm660
 TARGET_ENFORCES_QSSI   := true
 BOARD_USES_QCOM_HARDWARE := true
 
@@ -313,6 +308,11 @@ TARGET_RECOVERY_PIXEL_FORMAT  := RGBX_8888
 TARGET_RECOVERY_UPDATER_LIBS  := librecovery_updater_asus
 TARGET_RELEASETOOLS_EXTENSIONS := $(VENDOR_PATH)
 
+# Evaluate after device configuration, as the previous Android.mk did.
+SOONG_CONFIG_NAMESPACES += asus_recovery
+SOONG_CONFIG_asus_recovery += uses_bootdevice_path
+SOONG_CONFIG_asus_recovery_uses_bootdevice_path = $(if $(TARGET_PLATFORM_DEVICE_BASE),true,false)
+
 
 # ============================================================
 # RIL
@@ -326,6 +326,7 @@ ENABLE_VENDOR_RIL_SERVICE := true
 # ============================================================
 
 include device/qcom/sepolicy-legacy-um/SEPolicy.mk
+include device/lineage/sepolicy/libperfmgr/sepolicy.mk
 
 BOARD_VENDOR_SEPOLICY_DIRS += \
     $(VENDOR_PATH)/sepolicy/vendor
@@ -365,14 +366,6 @@ TARGET_QTI_USB_SUPPORTS_AUDIO_ACCESSORY := true
 # ============================================================
 
 VENDOR_SECURITY_PATCH := 2025-01-05
-
-
-# ============================================================
-# VNDK
-# ============================================================
-
-BOARD_VNDK_VERSION := current
-
 
 # ============================================================
 # Wi-Fi

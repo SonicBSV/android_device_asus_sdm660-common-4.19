@@ -5532,7 +5532,7 @@ void QCamera3HardwareInterface::handleBufferWithLock(
                 }
             }
             if(i->settings){
-                result.result = i->settings;
+                result.result = settings.release();
                 result.partial_result = PARTIAL_RESULT_COUNT;
             }
             result.input_buffer = i->input_buffer;
@@ -5563,6 +5563,10 @@ void QCamera3HardwareInterface::handleBufferWithLock(
         mPendingBuffersMap.removeBuf(buffer->buffer);
 
         orchestrateResult(&result);
+        if (result.result != NULL) {
+            free_camera_metadata(const_cast<camera_metadata_t*>(result.result));
+        }
+        free(const_cast<camera3_stream_buffer_t*>(result.input_buffer));
     } else {
        for (List<RequestedBufferInfo>::iterator j = i->buffers.begin();
            j != i->buffers.end(); j++) {
@@ -8637,6 +8641,7 @@ no_error:
         if (channel == NULL) {
             LOGE("invalid channel pointer for stream");
             assert(0);
+            pthread_mutex_unlock(&mMutex);
             return BAD_VALUE;
         }
 
@@ -8714,6 +8719,7 @@ no_error:
         } else {
             LOGE("Internal requests not supported on this stream type");
             assert(0);
+            pthread_mutex_unlock(&mMutex);
             return INVALID_OPERATION;
         }
         latestRequest->internalRequestList.push_back(requestedStream);
@@ -14193,13 +14199,14 @@ camera_metadata_t* QCamera3HardwareInterface::translateCapabilityToMetadata(int 
     }
 
     //Update Link tags to default
-    int32_t sync_type = CAM_TYPE_STANDALONE;
+    uint8_t sync_type = CAM_TYPE_STANDALONE;
     settings.update(QCAMERA3_DUALCAM_LINK_ENABLE, &sync_type, 1);
 
-    int32_t is_main = 0; //this doesn't matter as app should overwrite
+    uint8_t is_main = 0; //this doesn't matter as app should overwrite
     settings.update(QCAMERA3_DUALCAM_LINK_IS_MAIN, &is_main, 1);
 
-    settings.update(QCAMERA3_DUALCAM_LINK_RELATED_CAMERA_ID, &is_main, 1);
+    uint8_t related_camera_id = mCameraId;
+    settings.update(QCAMERA3_DUALCAM_LINK_RELATED_CAMERA_ID, &related_camera_id, 1);
 
     /* CDS default */
     char prop[PROPERTY_VALUE_MAX];

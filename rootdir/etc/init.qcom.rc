@@ -95,6 +95,9 @@ on init
     chmod 0664 /sys/fs/cgroup/cgroup.procs
 
     symlink /mnt/vendor/persist /persist
+    symlink /vendor/dsp /dsp
+    symlink /vendor/firmware_mnt /firmware
+    
 
     # WPSS
     write /sys/kernel/icnss/wpss_boot 1

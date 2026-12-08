@@ -9,6 +9,8 @@
 
     <!-- =========================================================
          1. ДИСПЛЕЙ И ЯРКОСТЬ
+         [FIX] Сглажена ночная кривая, увеличены debounce-таймеры
+               и интервал опроса датчика для устранения осцилляций
          ========================================================= -->
 
     <integer name="config_defaultRefreshRate">60</integer>
@@ -20,22 +22,41 @@
     <bool name="config_autoBrightnessResetAmbientLuxAfterWarmUp">true</bool>
     <bool name="config_allowAutoBrightnessWhileDozing">false</bool>
 
-    <integer name="config_autoBrightnessBrighteningLightDebounce">1500</integer>
-    <integer name="config_autoBrightnessDarkeningLightDebounce">6000</integer>
-    <integer name="config_autoBrightnessInitialLightSensorRate">-1</integer>
-    <integer name="config_autoBrightnessLightSensorRate">250</integer>
+    <!-- [FIX] Brightening debounce: 1500 → 5000 мс.
+         В темноте датчик шумит ±10-20 lux; 5 секунд фильтруют
+         кратковременные вспышки (фонарик, экран другого телефона). -->
+    <integer name="config_autoBrightnessBrighteningLightDebounce">5000</integer>
 
-    <integer name="config_lightSensorWarmupTime">200</integer>
+    <!-- [FIX] Darkening debounce: 6000 → 8000 мс.
+         Симметричнее с brightening, предотвращает «пилу». -->
+    <integer name="config_autoBrightnessDarkeningLightDebounce">8000</integer>
+
+    <integer name="config_autoBrightnessInitialLightSensorRate">-1</integer>
+
+    <!-- [FIX] Sensor rate: 250 → 500 мс.
+         Реже опрос = меньше шума в тёмных условиях.
+         На дневном свете разница незаметна. -->
+    <integer name="config_autoBrightnessLightSensorRate">500</integer>
+
+    <!-- [FIX] Warmup: 200 → 500 мс.
+         Датчику нужно время на стабилизацию после включения экрана. -->
+    <integer name="config_lightSensorWarmupTime">500</integer>
 
     <integer name="config_brightness_ramp_rate_fast">180</integer>
     <integer name="config_brightness_ramp_rate_slow">12</integer>
     <item name="config_brightnessRampRateFast" format="float" type="dimen">180.0</item>
     <item name="config_brightnessRampRateSlow" format="float" type="dimen">12.0</item>
 
-    <integer name="config_autoBrightnessShortTermModelTimeout">300000</integer>
+    <!-- [FIX] Short-term model timeout: 300000 → 120000 (2 мин).
+         Быстрее забывает старые значения — не «запоминает»
+         случайную вспышку как новую норму. -->
+    <integer name="config_autoBrightnessShortTermModelTimeout">120000</integer>
 
-    <fraction name="config_autoBrightnessAdjustmentMaxGamma">300%</fraction>
+    <!-- [FIX] Gamma: 300% → 200%.
+         Меньше усиление ручной коррекции = меньше амплитуда скачков. -->
+    <fraction name="config_autoBrightnessAdjustmentMaxGamma">200%</fraction>
 
+    <!-- Уровни освещённости (lux) — без изменений -->
     <integer-array name="config_autoBrightnessLevels">
         <item>1</item>
         <item>15</item>
@@ -63,25 +84,29 @@
         <item>50000</item>
     </integer-array>
 
+    <!-- [FIX] Кривая яркости: сглажен низкий диапазон.
+         Было:  4,  7, 14, 20, 28  (скачок 7→14 = +100% при 15→30 lux)
+         Стало: 3,  5,  8, 12, 20  (скачок 5→8  = +60%,  абсолют +3 вместо +7)
+         Верхняя часть (500+ lux) практически не изменена. -->
     <integer-array name="config_autoBrightnessLcdBacklightValues">
-        <item>4</item>
-        <item>7</item>
-        <item>14</item>
+        <item>3</item>
+        <item>5</item>
+        <item>8</item>
+        <item>12</item>
         <item>20</item>
-        <item>28</item>
-        <item>38</item>
-        <item>50</item>
-        <item>62</item>
-        <item>72</item>
-        <item>82</item>
-        <item>92</item>
-        <item>102</item>
-        <item>118</item>
-        <item>135</item>
-        <item>152</item>
-        <item>168</item>
-        <item>182</item>
-        <item>196</item>
+        <item>32</item>
+        <item>44</item>
+        <item>55</item>
+        <item>65</item>
+        <item>76</item>
+        <item>87</item>
+        <item>98</item>
+        <item>114</item>
+        <item>132</item>
+        <item>150</item>
+        <item>166</item>
+        <item>180</item>
+        <item>195</item>
         <item>210</item>
         <item>220</item>
         <item>232</item>
@@ -91,25 +116,27 @@
         <item>255</item>
     </integer-array>
 
+    <!-- [FIX] Nits-кривая: пересчитана пропорционально BL-кривой.
+         Ключевое: 1→15 lux больше не удваивает nits (было 1.8→4.0, стало 1.2→2.2). -->
     <array name="config_autoBrightnessDisplayValuesNits">
-        <item>1.8</item>
-        <item>4.0</item>
-        <item>8.0</item>
-        <item>13.0</item>
-        <item>20.0</item>
-        <item>30.0</item>
-        <item>42.0</item>
-        <item>55.0</item>
-        <item>68.0</item>
-        <item>78.0</item>
-        <item>88.0</item>
-        <item>100.0</item>
-        <item>118.0</item>
-        <item>138.0</item>
-        <item>158.0</item>
-        <item>175.0</item>
-        <item>190.0</item>
-        <item>205.0</item>
+        <item>1.2</item>
+        <item>2.2</item>
+        <item>3.8</item>
+        <item>6.0</item>
+        <item>12.0</item>
+        <item>24.0</item>
+        <item>36.0</item>
+        <item>48.0</item>
+        <item>60.0</item>
+        <item>72.0</item>
+        <item>83.0</item>
+        <item>95.0</item>
+        <item>114.0</item>
+        <item>134.0</item>
+        <item>155.0</item>
+        <item>172.0</item>
+        <item>188.0</item>
+        <item>204.0</item>
         <item>220.0</item>
         <item>232.0</item>
         <item>242.0</item>
@@ -125,10 +152,11 @@
     </integer-array>
 
     <array name="config_screenBrightnessNits">
-        <item>1.8</item>
+        <item>1.2</item>
         <item>450.0</item>
     </array>
 
+    <!-- Idle-уровни (lux) — без изменений -->
     <integer-array name="config_autoBrightnessLevelsIdle">
         <item>1</item>
         <item>15</item>
@@ -156,34 +184,39 @@
         <item>50000</item>
     </integer-array>
 
+    <!-- [FIX] Idle nits: тоже сглажен низкий диапазон -->
     <array name="config_autoBrightnessDisplayValuesNitsIdle">
-        <item>1.2</item>
+        <item>0.8</item>
+        <item>1.6</item>
         <item>3.0</item>
-        <item>6.0</item>
+        <item>5.0</item>
         <item>10.0</item>
-        <item>16.0</item>
-        <item>25.0</item>
-        <item>35.0</item>
-        <item>46.0</item>
-        <item>57.0</item>
-        <item>66.0</item>
-        <item>75.0</item>
-        <item>85.0</item>
+        <item>20.0</item>
+        <item>30.0</item>
+        <item>40.0</item>
+        <item>50.0</item>
+        <item>60.0</item>
+        <item>70.0</item>
+        <item>82.0</item>
         <item>100.0</item>
-        <item>118.0</item>
-        <item>135.0</item>
-        <item>150.0</item>
-        <item>163.0</item>
-        <item>175.0</item>
-        <item>188.0</item>
-        <item>198.0</item>
-        <item>208.0</item>
-        <item>215.0</item>
-        <item>220.0</item>
-        <item>225.0</item>
-        <item>230.0</item>
+        <item>116.0</item>
+        <item>133.0</item>
+        <item>148.0</item>
+        <item>162.0</item>
+        <item>176.0</item>
+        <item>190.0</item>
+        <item>200.0</item>
+        <item>210.0</item>
+        <item>218.0</item>
+        <item>224.0</item>
+        <item>228.0</item>
+        <item>232.0</item>
     </array>
 
+    <!-- [FIX] Ambient thresholds: подняты пороги для стабильности.
+         Brightening: система игнорирует изменения < порога.
+         Было 1000/800 в низу — стало 1500/1200 (нужно 15x/12x
+         изменение lux чтобы триггерить в полной темноте). -->
     <integer-array name="config_ambientThresholdLevels">
         <item>2</item>
         <item>10</item>
@@ -194,23 +227,23 @@
     </integer-array>
 
     <integer-array name="config_ambientBrighteningThresholds">
-        <item>1000</item>
-        <item>800</item>
+        <item>1500</item>
+        <item>1200</item>
+        <item>700</item>
         <item>500</item>
         <item>400</item>
         <item>350</item>
         <item>300</item>
-        <item>250</item>
     </integer-array>
 
     <integer-array name="config_ambientDarkeningThresholds">
-        <item>800</item>
-        <item>800</item>
+        <item>1200</item>
+        <item>1000</item>
+        <item>700</item>
         <item>500</item>
         <item>400</item>
         <item>300</item>
-        <item>200</item>
-        <item>200</item>
+        <item>250</item>
     </integer-array>
 
     <integer name="config_screenBrightnessSettingDefault">62</integer>
@@ -239,7 +272,6 @@
     <bool name="config_animateScreenLights">true</bool>
     <integer name="config_maximumScreenDimDuration">7000</integer>
     <item name="config_maximumScreenDimRatio" format="float" type="dimen">0.2</item>
-
 
     <!-- =========================================================
          2. ПИТАНИЕ, СОН И ПРОБУЖДЕНИЕ
@@ -303,19 +335,6 @@
     <bool name="config_switch_phone_on_voice_reg_state_change">false</bool>
     <bool name="config_voice_data_sms_auto_fallback">true</bool>
     <bool name="config_useVideoPauseWorkaround">true</bool>
-
-    <!-- ★ SMS OTP AUTOFILL: Дефолтное SMS-приложение (Android 13)
-         Переопределяем config_defaultSms из frameworks/base (строка 2225).
-         Именно это приложение получает роль SMS и через него
-         SMS Retriever API передаёт коды в Autofill Framework. -->
-    <string name="config_defaultSms" translatable="false">
-        com.google.android.apps.messaging
-    </string>
-
-    <!-- ★ SMS OTP AUTOFILL: Декодируем 8-битные данные в SMS
-         (переопределяем дефолт false из frameworks/base строка 3474).
-         Некоторые OTP-шлюзы отправляют коды в 8-битной кодировке. -->
-    <bool translatable="false" name="config_sms_decode_gsm_8bit_data">true</bool>
 
     <string-array translatable="false" name="networkAttributes">
         <item>wifi,1,1,1,-1,true</item>
@@ -446,7 +465,7 @@
     <bool name="config_showNavigationBar">true</bool>
     <integer name="config_overrideHasPermanentMenuKey">2</integer>
     <integer name="config_navBarInteractionMode">0</integer>
-    <bool name="config_freeformWindowManagement">false</bool>
+    <bool name="config_freeformWindowManagement">true</bool>
 
 
     <!-- =========================================================
@@ -493,24 +512,8 @@
     <string name="db_default_sync_mode">OFF</string>
     <string name="db_wal_sync_mode">OFF</string>
 
-
     <!-- =========================================================
-         9. АВТОЗАПОЛНЕНИЕ (AUTOFILL) — SMS OTP
-         ========================================================= -->
-
-    <!-- ★ SMS OTP AUTOFILL: Указываем абсолютный путь к сервису без сокращений через точку -->
-    <string name="config_defaultAutofillService" translatable="false">
-        com.google.android.gms/com.google.android.gms.autofill.service.AutofillService
-    </string>
-
-    <!-- ★ SMS OTP AUTOFILL: Указываем абсолютный путь к вспомогательному сервису -->
-    <string name="config_defaultAugmentedAutofillService" translatable="false">
-        com.google.android.gms/com.google.android.gms.autofill.service.augmented.AugmentedAutofillService
-    </string>
-
-
-    <!-- =========================================================
-         10. ПОЛЬЗОВАТЕЛИ И РАЗНОЕ
+         9. ПОЛЬЗОВАТЕЛИ И РАЗНОЕ
          ========================================================= -->
 
     <!-- Отключаем расширенный контроль частоты вибрации -->
@@ -519,5 +522,23 @@
 
     <integer name="config_multiuserMaximumUsers">4</integer>
     <bool name="config_enableMultiUserUI">true</bool>
+    
+    <!-- Allow the gesture to double tap the power button twice to start the camera while the device
+         is non-interactive. -->
+    <bool name="config_cameraDoubleTapPowerGestureEnabled">false</bool>
+    
+    <!-- Allow the gesture to quick tap the power button multiple times to start the emergency sos
+         experience while the device is non-interactive. -->
+    <bool name="config_emergencyGestureEnabled">false</bool>    
+    
+    <!-- ============================================================ -->
+    <!-- БЛОКИРОВКА ФОНОВЫХ СЛУЖБ GMS                                 -->
+    <!-- ============================================================ -->
 
+    <string-array name="config_deviceDisabledComponents" translatable="false">
+        <item>com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver</item>
+        <item>com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver</item>
+        <item>com.google.android.gms/com.google.android.gms.nearby.messages.service.NearbyMessagesService</item>
+        <item>com.google.android.gms/com.google.android.gms.nearby.discovery.service.DiscoveryService</item>
+    </string-array>
 </resources>

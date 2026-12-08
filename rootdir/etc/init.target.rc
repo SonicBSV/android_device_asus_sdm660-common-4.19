@@ -86,7 +86,7 @@ on post-fs-data
 # ─────────────────────────────────────────────────────────────
 on boot
     start vendor.rmt_storage
-
+    setprop vendor.powerhal.init 1
 
 # ─────────────────────────────────────────────────────────────
 # PROPERTY TRIGGERS

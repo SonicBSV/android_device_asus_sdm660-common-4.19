@@ -57,18 +57,11 @@ PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 # ============================================================
 
 PRODUCT_ART_TARGET_INCLUDE_DEBUG_BUILD    := false
-PRODUCT_DEX_PREOPT_DEFAULT_COMPILER_FILTER := everything
+PRODUCT_DEX_PREOPT_DEFAULT_COMPILER_FILTER := speed-profile
 USE_DEX2OAT_DEBUG                          := false
 
 PRODUCT_DEXPREOPT_SPEED_APPS += \
     SystemUI
-
-# ============================================================
-# AID / fs конфигурация
-# ============================================================
-
-PRODUCT_PACKAGES += \
-    fs_config_files
 
 # ============================================================
 # Аудио — HAL и библиотеки
@@ -205,7 +198,7 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/displayconfig/display_id_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_id_0.xml
 
 # Дисплей — системные свойства GPU/EGL/Vulkan
-PRODUCT_PROPERTY_OVERRIDES += \
+PRODUCT_VENDOR_PROPERTIES += \
     ro.hardware.egl=adreno \
     ro.hardware.vulkan=adreno \
     ro.opengles.version=196610 \
@@ -221,7 +214,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
     vendor.video.disable.ubwc=1
 
 # Дисплей — свойства SurfaceFlinger
-PRODUCT_PROPERTY_OVERRIDES += \
+PRODUCT_VENDOR_PROPERTIES += \
     ro.surface_flinger.force_hwc_copy_for_virtual_displays=true \
     ro.surface_flinger.max_frame_buffer_acquired_buffers=3 \
     ro.surface_flinger.max_virtual_display_dimension=4096 \
@@ -247,6 +240,11 @@ PRODUCT_PACKAGES += \
     libcrypto \
     libhidlmemory.vendor:64 \
     libunwindstack.vendor
+
+# ============================================================
+# Dynamic Partitions
+# ============================================================
+PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
 # ============================================================
 # Отпечаток пальца
@@ -381,6 +379,8 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     vendor.lineage.health-service.default
 
+$(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,false)
+
 # ============================================================
 # LiveDisplay native
 # ============================================================
@@ -441,7 +441,7 @@ PRODUCT_PACKAGES += \
 # OEM Unlock
 # ============================================================
 
-PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
+PRODUCT_VENDOR_PROPERTIES += \
     ro.oem_unlock_supported=1
 
 # ============================================================
@@ -551,7 +551,7 @@ PRODUCT_COPY_FILES += \
 # ============================================================
 
 PRODUCT_PACKAGES += \
-    android.hardware.power-service.asus-libperfmgr \
+    android.hardware.power-service.lineage-libperfmgr \
     libqti-perfd-client
 
 # ============================================================
@@ -578,7 +578,6 @@ TARGET_BOARD_PLATFORM := sdm660
 # ============================================================
 
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/privapp-permissions-qti.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-qti.xml \
     $(LOCAL_PATH)/configs/qti_whitelist.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/sysconfig/qti_whitelist.xml
 
 # ============================================================
@@ -656,8 +655,6 @@ PRODUCT_PACKAGES += \
     android.hardware.radio.config@1.2.vendor \
     android.hardware.radio.deprecated@1.0 \
     android.hardware.radio.deprecated@1.0.vendor \
-    android.hardware.secure_element@1.1 \
-    android.hardware.secure_element@1.1.vendor \
     android.hardware.secure_element@1.2 \
     android.hardware.secure_element@1.2.vendor \
     libavservices_minijail.vendor \
@@ -693,10 +690,9 @@ PRODUCT_COPY_FILES += \
 PRODUCT_SOONG_NAMESPACES += \
     hardware/google/interfaces \
     hardware/google/pixel \
-    device/asus/sdm660-common/power-libperfmgr \
+    hardware/lineage/interfaces/power-libperfmgr \
     hardware/qcom-caf/common/libqti-perfd-client \
-    vendor/qcom/opensource/usb/etc \
-    kernel/asus/sdm660
+    vendor/qcom/opensource/usb/etc
 
 # ============================================================
 # Телефония
