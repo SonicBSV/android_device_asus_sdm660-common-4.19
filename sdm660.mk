@@ -119,7 +119,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     camera.sdm660 \
     libgui_vendor \
-    Aperture
+    GCamGOPrebuilt
 
 PRODUCT_PACKAGES += \
     android.hardware.camera.common@1.0 \
